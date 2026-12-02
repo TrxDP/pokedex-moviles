@@ -1,0 +1,5 @@
+# Perfil de contenedor: las variables llegan desde compose.yaml.
+logging:
+  level:
+    root: INFO
+    com.example.pokedex: INFO

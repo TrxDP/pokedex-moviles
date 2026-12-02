@@ -1,0 +1,17 @@
+# Perfil para ejecutar desde el IDE con PostgreSQL en Docker (docker compose up -d db).
+app:
+  firebase:
+    credentials-path: ${FIREBASE_CREDENTIALS_PATH:./secrets/firebase-service-account.json}
+
+spring:
+  jpa:
+    show-sql: true
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.example.pokedex: DEBUG
