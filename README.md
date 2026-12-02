@@ -85,6 +85,15 @@ flowchart LR
    Verificar <http://localhost:8080/actuator/health>.
 3. **App**: abrir `android/` en Android Studio y ejecutar en un emulador
    (usa `http://10.0.2.2:8080/` por defecto; para un teléfono físico ver `android/README.md`).
+4. **Iniciar sesión con una cuenta demo** (se crean solas al levantar el backend, ya con favoritos):
+
+   | Correo | Contraseña |
+   |---|---|
+   | `ash@pokedex.test` | `Pikachu123` |
+   | `misty@pokedex.test` | `Starmie123` |
+   | `brock@pokedex.test` | `Onix12345` |
+
+   Detalles en [`backend/README.md`](backend/README.md#datos-de-demostración-precargados).
 
 > Los archivos de Firebase **no** se suben al repositorio (están en `.gitignore`).
 

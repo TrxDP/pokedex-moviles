@@ -87,6 +87,26 @@ docker compose up -d db
 En IntelliJ: ejecutar `PokedexApplication` con *working directory* = carpeta `backend`
 (el perfil `dev` es el predeterminado). No ejecutar a la vez el servicio `backend` de Compose (puerto 8080).
 
+### Datos de demostración (precargados)
+
+Al arrancar con Docker Compose (o con el perfil `dev`) el backend crea automáticamente **tres usuarios en
+Firebase** y sus **favoritos en PostgreSQL**, para poder presentar la app sin preparar nada:
+
+| Usuario | Correo | Contraseña | Favoritos precargados |
+|---|---|---|---|
+| Ash Ketchum | `ash@pokedex.test` | `Pikachu123` | Pikachu ("Sparky"), Charizard, Bulbasaur, Squirtle, Snorlax |
+| Misty | `misty@pokedex.test` | `Starmie123` | Starmie, Psyduck, Lapras, Gyarados |
+| Brock | `brock@pokedex.test` | `Onix12345` | Onix, Geodude, Zubat |
+
+- Es **idempotente**: reiniciar o volver a hacer `docker compose up` no duplica nada; si se borran los
+  favoritos de un usuario demo, se vuelven a cargar en el siguiente arranque.
+- Si el correo ya estaba registrado a mano en Firebase, se reutiliza esa cuenta.
+- Para desactivarlo: `APP_DEMO_ENABLED=false` (en `.env` o como variable de entorno).
+- Los datos están en [`DemoData.kt`](src/main/kotlin/com/example/pokedex/demo/DemoData.kt). Son cuentas de
+  **prueba**: no usar esas contraseñas para nada real.
+
+> Requiere la cuenta de servicio de Firebase (sección 4): con ella el backend tiene permiso para crear usuarios.
+
 ## 6. Probar con un token real (sin Android)
 
 1. Crear un usuario email/contraseña en Firebase Console → Authentication.
@@ -154,6 +174,7 @@ catálogo, errores 400/404, CRUD de favoritos, duplicados (409), Pokémon inexis
 | 5 | `pokemonName` es `NOT NULL` | El servicio siempre lo conoce porque valida el Pokémon contra PokéAPI antes de guardar. |
 | 6 | `GET /api/v1/me` adicional | Permite verificar el token extremo a extremo. |
 | 7 | Prueba de integración adicional (`ApiIntegrationTest`) | Validación automática de la sección G del plan; se activa con `POKEDEX_IT=true`. |
+| 8 | Módulo `demo` con usuarios y favoritos precargados | Presentación rápida: la app tiene datos apenas se levanta con Docker Compose. |
 
 ## 10. Problemas frecuentes
 
