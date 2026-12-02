@@ -1,0 +1,10 @@
+# Raíz del monorepo (cada módulo tiene su propio .gitignore)
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
+
+# Secretos de Firebase en cualquier ubicación
+google-services.json
+firebase-service-account.json

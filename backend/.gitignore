@@ -1,0 +1,19 @@
+# Gradle / build
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+out/
+.vscode/
+.kotlin/
+
+# Secretos (NUNCA versionar)
+.env
+secrets/*
+!secrets/.gitkeep
+
+# Logs
+*.log
