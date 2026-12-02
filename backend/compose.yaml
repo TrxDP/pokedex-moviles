@@ -1,0 +1,49 @@
+# Levanta PostgreSQL + backend.
+#   Todo:         docker compose up --build
+#   Solo la BD:   docker compose up -d db      (para ejecutar el backend desde el IDE)
+name: pokedex
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pokedex}
+      POSTGRES_USER: ${POSTGRES_USER:-pokedex}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pokedex}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-pokedex}
+      DB_USER: ${POSTGRES_USER:-pokedex}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-pokedex}
+      FIREBASE_CREDENTIALS_PATH: /run/secrets/firebase_service_account
+      POKEAPI_BASE_URL: ${POKEAPI_BASE_URL:-https://pokeapi.co/api/v2}
+    secrets:
+      - firebase_service_account
+
+secrets:
+  firebase_service_account:
+    file: ./secrets/firebase-service-account.json
+
+volumes:
+  pgdata:
