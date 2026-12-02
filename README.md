@@ -1,0 +1,104 @@
+# Pokédex Móvil — Proyecto de Desarrollo de Aplicaciones Móviles
+
+Aplicación Android nativa (Kotlin + Jetpack Compose) con backend propio (Kotlin + Spring Boot + PostgreSQL)
+que consume **PokéAPI**, autentica con **Firebase** y permite guardar Pokémon favoritos y simular combates.
+
+**Integrantes**
+
+- Gabriel Uraza
+- Kevin Castillo Perez
+
+Universidad del Valle
+
+---
+
+## Arquitectura general
+
+```mermaid
+flowchart LR
+    subgraph Android["App Android (android/)"]
+        UI[Jetpack Compose] --> VM[ViewModels MVVM]
+        VM --> REPO[Repositorios]
+    end
+    REPO -- "Firebase SDK" --> FA[(Firebase Auth)]
+    REPO -- "HTTP + JSON<br/>Bearer ID Token" --> API
+    subgraph Backend["Backend (backend/)"]
+        API[Spring Boot REST /api/v1] --> SEC[Spring Security<br/>+ Firebase Admin SDK]
+        API --> DB[(PostgreSQL)]
+        API --> CACHE[Caché en memoria]
+    end
+    SEC -. verifica token .-> FA
+    API -- RestClient --> POKE[(PokéAPI)]
+```
+
+| Carpeta | Contenido |
+|---|---|
+| [`android/`](android/README.md) | App móvil: MVVM, Hilt, Retrofit, Navigation Compose, Coil, Firebase Auth |
+| [`backend/`](backend/README.md) | API REST: monolito modular, Spring Security, JPA + Flyway, Docker Compose |
+| [`backend/docs/api-contract.md`](backend/docs/api-contract.md) | Contrato de integración entre ambos |
+| [`docs/`](docs) | Planes de desarrollo del backend y del frontend |
+
+## Funcionalidades
+
+1. **Registro, inicio y cierre de sesión** con Firebase (correo/contraseña); la sesión persiste al reabrir la app.
+2. **Pokédex** con carga incremental (scroll infinito) y **búsqueda** por nombre.
+3. **Detalle**: imagen oficial, número, tipos, altura, peso, habilidades y estadísticas base.
+4. **Favoritos** por usuario (persistidos en PostgreSQL): añadir, listar, editar apodo/notas y eliminar.
+5. **Combate por turnos** (*Pokémon Stadium Lite*): dos Pokémon cargados por nombre/número o al azar.
+6. Manejo uniforme de errores (sin conexión, servidor caído, sesión expirada) con opción de reintentar.
+
+## Lo que aplicamos de lo visto en clase
+
+| Tema del curso | Dónde está en el proyecto |
+|---|---|
+| **Consumo de una API REST con JSON** | Backend: `PokeApiClient` (RestClient + DTOs). App: `PokedexApiService` (Retrofit + kotlinx.serialization). |
+| **POO con responsabilidades separadas** | `BattlePokemon` (modelo con stats, tipos, sprite y PS actuales), `PokeApiClient` (consulta y parseo), `Battle` (reglas del combate); en general Controller/Service/Repository y Screen/ViewModel/Repository. |
+| **Listeners / eventos** | Listener propio `BattleListener` con `onTurn`, `onHpChanged`, `onBattleEnded`: la UI del combate se actualiza **solo** desde esos eventos. Además `FirebaseAuth.AuthStateListener` para la sesión y los `onClick` de Compose. |
+| **Concurrencia sin bloquear la UI** | Coroutines: llamadas de red `suspend` (fuera del hilo principal), `viewModelScope`, `delay` entre turnos del combate, `Flow/StateFlow`. Coil carga imágenes en segundo plano. |
+| **Validaciones y UX** | "¡Pelear!" deshabilitado hasta que ambos Pokémon estén cargados; validación de formularios antes de llamar a Firebase; estados de carga, vacío y error. |
+| **Manejo de errores visible** | "Pokémon no encontrado", "Sin conexión", "Error del servidor" sin congelar la app (`AppError` + `ErrorMessages.kt`). |
+| **Arquitectura Android recomendada** | MVVM, UDF, inyección de dependencias con Hilt, repositorios con interfaz, navegación type-safe. |
+| **Paquetes organizados y documentación** | Paquetes por capa/funcionalidad, KDoc en las clases clave, README por módulo. |
+
+### Reglas del combate (fórmula documentada)
+
+- Inicia el Pokémon con mayor **Velocidad**; si empatan, se sortea.
+- Daño por turno: `base = ATK × r1 − (DEF × r2) / 2` con `r1, r2` aleatorios en [0, 1);
+  `daño = max(1, redondear(base × crítico × efectividad))`.
+  La defensa se divide entre 2 para que el daño medio sea positivo, y el mínimo de 1 garantiza que el combate termina.
+- **Crítico**: 10 % de probabilidad, ×1.5.
+- **Efectividad** (solo primer tipo): Agua > Fuego, Fuego > Planta, Planta > Agua (×1.3); la inversa ×0.7; el resto ×1.0.
+- Los PS nunca son negativos; gana quien deja al rival en 0.
+
+## Puesta en marcha rápida
+
+1. **Firebase**: crear un proyecto, habilitar *Authentication → Correo/contraseña*, registrar la app Android
+   `com.example.pokedex` y descargar:
+   - `google-services.json` → `android/app/google-services.json`
+   - Cuenta de servicio (*Configuración → Cuentas de servicio → Generar clave privada*) →
+     `backend/secrets/firebase-service-account.json`
+2. **Backend** (requiere Docker Desktop):
+   ```powershell
+   cd backend
+   docker compose up --build
+   ```
+   Verificar <http://localhost:8080/actuator/health>.
+3. **App**: abrir `android/` en Android Studio y ejecutar en un emulador
+   (usa `http://10.0.2.2:8080/` por defecto; para un teléfono físico ver `android/README.md`).
+
+> Los archivos de Firebase **no** se suben al repositorio (están en `.gitignore`).
+
+## Pruebas
+
+```powershell
+cd backend;  .\gradlew.bat test               # backend: unitarias (+ integración con POKEDEX_IT=true)
+cd android;  .\gradlew.bat testDebugUnitTest  # app: validadores, errores, combate, formatos
+```
+
+## Tecnologías
+
+| Capa | Tecnologías |
+|---|---|
+| App | Kotlin 2.2, Jetpack Compose (Material 3), Navigation Compose, Hilt (KSP), Retrofit 3 + OkHttp, kotlinx.serialization, Coroutines/Flow, Coil 3, Firebase Auth |
+| Backend | Kotlin 2.2, Spring Boot 3.5 (Web, Security, Data JPA, Validation, Cache, Actuator), Firebase Admin SDK, PostgreSQL 17, Flyway, Docker Compose |
+| Pruebas | JUnit 4/5, Mockito-Kotlin, Spring MockMvc, kotlinx-coroutines-test |
