@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pokédex</string>
+
+    <!-- General -->
+    <string name="retry">Reintentar</string>
+    <string name="loading">Cargando…</string>
+    <string name="cancel">Cancelar</string>
+    <string name="save">Guardar</string>
+    <string name="delete">Eliminar</string>
+    <string name="back">Volver</string>
+    <string name="pokemon_image">Imagen de %1$s</string>
+
+    <!-- Errores (único lugar de textos de error; ver ErrorMessages.kt) -->
+    <string name="error_network">Sin conexión. Revisa tu red e inténtalo de nuevo.</string>
+    <string name="error_unauthorized">Tu sesión no es válida. Inicia sesión de nuevo.</string>
+    <string name="error_session_expired">Tu sesión expiró, inicia sesión de nuevo.</string>
+    <string name="error_not_found">No se encontró lo que buscabas.</string>
+    <string name="error_pokemon_not_found">Pokémon no encontrado.</string>
+    <string name="error_conflict">Ese elemento ya existe.</string>
+    <string name="error_favorite_exists">Ese Pokémon ya está en tus favoritos.</string>
+    <string name="error_validation">Datos inválidos. Revisa la información.</string>
+    <string name="error_server">Error del servidor, intenta más tarde.</string>
+    <string name="error_unknown">Ocurrió un error inesperado.</string>
+    <string name="error_invalid_credentials">Correo o contraseña incorrectos.</string>
+    <string name="error_email_in_use">Ese correo ya está registrado.</string>
+    <string name="error_weak_password">La contraseña es demasiado débil.</string>
+    <string name="error_user_disabled">La cuenta está deshabilitada.</string>
+
+    <!-- Validación de formularios -->
+    <string name="field_required">Este campo es obligatorio</string>
+    <string name="field_invalid_email">Correo electrónico no válido</string>
+    <string name="field_password_short">Mínimo %1$d caracteres</string>
+    <string name="field_passwords_mismatch">Las contraseñas no coinciden</string>
+
+    <!-- Autenticación -->
+    <string name="login_title">Iniciar sesión</string>
+    <string name="login_subtitle">Accede a tu Pokédex</string>
+    <string name="register_title">Crear cuenta</string>
+    <string name="register_subtitle">Regístrate con tu correo para guardar tus favoritos</string>
+    <string name="email_label">Correo electrónico</string>
+    <string name="password_label">Contraseña</string>
+    <string name="confirm_password_label">Confirmar contraseña</string>
+    <string name="show_password">Mostrar contraseña</string>
+    <string name="hide_password">Ocultar contraseña</string>
+    <string name="login_button">Entrar</string>
+    <string name="register_button">Registrarme</string>
+    <string name="go_to_register">¿No tienes cuenta? Regístrate</string>
+    <string name="go_to_login">¿Ya tienes cuenta? Inicia sesión</string>
+
+    <!-- Navegación -->
+    <string name="nav_pokedex">Pokédex</string>
+    <string name="nav_battle">Combate</string>
+    <string name="nav_favorites">Favoritos</string>
+    <string name="nav_profile">Perfil</string>
+
+    <!-- Listado y búsqueda -->
+    <string name="search_hint">Buscar Pokémon por nombre</string>
+    <string name="search_action">Buscar</string>
+    <string name="search_clear">Limpiar búsqueda</string>
+    <string name="search_no_results">No hay Pokémon que coincidan con \"%1$s\".</string>
+    <string name="search_min_chars">Escribe al menos 2 caracteres.</string>
+    <string name="search_results_title">Resultados para \"%1$s\"</string>
+    <string name="list_end">Has llegado al final de la Pokédex.</string>
+
+    <!-- Detalle -->
+    <string name="height">Altura</string>
+    <string name="weight">Peso</string>
+    <string name="height_value">%1$.1f m</string>
+    <string name="weight_value">%1$.1f kg</string>
+    <string name="base_experience">Exp. base</string>
+    <string name="abilities">Habilidades</string>
+    <string name="ability_hidden">%1$s (oculta)</string>
+    <string name="base_stats">Estadísticas base</string>
+    <string name="add_favorite">Añadir a favoritos</string>
+    <string name="remove_favorite">Quitar de favoritos</string>
+    <string name="favorite_added">%1$s añadido a favoritos.</string>
+    <string name="favorite_removed">%1$s eliminado de favoritos.</string>
+    <string name="favorite_status_error">No se pudo consultar si es favorito. Toca el corazón para reintentar.</string>
+
+    <!-- Estadísticas -->
+    <string name="stat_hp">PS</string>
+    <string name="stat_attack">Ataque</string>
+    <string name="stat_defense">Defensa</string>
+    <string name="stat_special_attack">At. Esp.</string>
+    <string name="stat_special_defense">Def. Esp.</string>
+    <string name="stat_speed">Velocidad</string>
+
+    <!-- Tipos -->
+    <string name="type_normal">Normal</string>
+    <string name="type_fire">Fuego</string>
+    <string name="type_water">Agua</string>
+    <string name="type_grass">Planta</string>
+    <string name="type_electric">Eléctrico</string>
+    <string name="type_ice">Hielo</string>
+    <string name="type_fighting">Lucha</string>
+    <string name="type_poison">Veneno</string>
+    <string name="type_ground">Tierra</string>
+    <string name="type_flying">Volador</string>
+    <string name="type_psychic">Psíquico</string>
+    <string name="type_bug">Bicho</string>
+    <string name="type_rock">Roca</string>
+    <string name="type_ghost">Fantasma</string>
+    <string name="type_dragon">Dragón</string>
+    <string name="type_dark">Siniestro</string>
+    <string name="type_steel">Acero</string>
+    <string name="type_fairy">Hada</string>
+
+    <!-- Favoritos -->
+    <string name="favorites_title">Mis favoritos</string>
+    <string name="favorites_empty">Aún no tienes favoritos. Marca el corazón en el detalle de un Pokémon.</string>
+    <string name="favorite_edit">Editar favorito</string>
+    <string name="favorite_delete">Eliminar favorito</string>
+    <string name="delete_confirm_title">Eliminar favorito</string>
+    <string name="delete_confirm_message">¿Quitar a %1$s de tus favoritos?</string>
+    <string name="edit_favorite_title">Editar %1$s</string>
+    <string name="nickname_label">Apodo</string>
+    <string name="notes_label">Notas</string>
+    <string name="nickname_value">\"%1$s\"</string>
+    <string name="favorite_updated">Favorito actualizado.</string>
+    <string name="char_counter">%1$d/%2$d</string>
+    <string name="added_on">Añadido el %1$s</string>
+
+    <!-- Perfil -->
+    <string name="profile_title">Perfil</string>
+    <string name="profile_email">Correo</string>
+    <string name="profile_uid">ID de usuario</string>
+    <string name="profile_server">Servidor</string>
+    <string name="profile_version">Versión</string>
+    <string name="profile_team">Equipo de desarrollo</string>
+    <string name="team_member_1" translatable="false">Gabriel Uraza</string>
+    <string name="team_member_2" translatable="false">Kevin Castillo Perez</string>
+    <string name="profile_course">Proyecto académico · Desarrollo de aplicaciones móviles · Universidad del Valle</string>
+    <string name="sign_out">Cerrar sesión</string>
+    <string name="unknown_value">—</string>
+
+    <!-- Combate (Pokémon Stadium Lite) -->
+    <string name="battle_title">Pokémon Stadium Lite</string>
+    <string name="player_1">Jugador 1</string>
+    <string name="player_2">Jugador 2</string>
+    <string name="battle_name_hint">Nombre o número</string>
+    <string name="battle_load">Cargar</string>
+    <string name="battle_random">Aleatorio</string>
+    <string name="battle_fight">¡Pelear!</string>
+    <string name="battle_fighting">Combatiendo…</string>
+    <string name="battle_hp">PS %1$d/%2$d</string>
+    <string name="battle_stats">ATK %1$d · DEF %2$d · VEL %3$d</string>
+    <string name="battle_empty_slot">Carga un Pokémon</string>
+    <string name="battle_log_title">Registro de batalla</string>
+    <string name="battle_log_empty">Carga dos Pokémon y pulsa ¡Pelear!</string>
+    <string name="battle_log_first">%1$s ataca primero (velocidad %2$d contra %3$d).</string>
+    <string name="battle_log_first_tie">Empate de velocidad (%2$d): %1$s ataca primero por sorteo.</string>
+    <string name="battle_log_turn">%1$s ataca a %2$s y causa %3$d de daño.</string>
+    <string name="battle_log_critical">¡Golpe crítico!</string>
+    <string name="battle_log_super_effective">¡Es muy eficaz! (x%1$.1f)</string>
+    <string name="battle_log_not_very_effective">No es muy eficaz… (x%1$.1f)</string>
+    <string name="battle_log_hp_left">A %1$s le quedan %2$d PS.</string>
+    <string name="battle_log_winner">¡%1$s gana el combate!</string>
+    <string name="battle_winner_banner">Ganador: %1$s</string>
+
+    <!-- Configuración -->
+    <string name="firebase_missing_title">Firebase no está configurado</string>
+    <string name="firebase_missing_message">Coloca el archivo google-services.json de tu proyecto Firebase en android/app/ y vuelve a compilar la app. Los pasos están en el README.</string>
+</resources>
