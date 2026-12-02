@@ -1,0 +1,10 @@
+.git
+.gradle
+.kotlin
+build
+secrets
+.env
+.idea
+*.iml
+docs
+README.md
