@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema de la ventana; el tema visual real lo define PokedexTheme (Compose, Material 3). -->
+    <style name="Theme.Pokedex" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

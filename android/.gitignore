@@ -1,0 +1,21 @@
+# Gradle / build
+.gradle/
+build/
+.kotlin/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Android Studio
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Configuración local y secretos (NUNCA versionar)
+local.properties
+app/google-services.json
+*.jks
+*.keystore
+
+# Logs
+*.log

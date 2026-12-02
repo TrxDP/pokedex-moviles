@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pokéball simple: se usa como placeholder de imágenes y en la pantalla de inicio. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path
+        android:fillColor="#E3350D"
+        android:pathData="M48,4A44,44 0,0 1,92 48L4,48A44,44 0,0 1,48 4Z" />
+    <path
+        android:fillColor="#F5F5F5"
+        android:pathData="M4,48L92,48A44,44 0,0 1,48 92A44,44 0,0 1,4 48Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#222222"
+        android:strokeWidth="5"
+        android:pathData="M48,4A44,44 0,1 1,47.99 4Z" />
+    <path
+        android:fillColor="#222222"
+        android:pathData="M4,45.5L92,45.5L92,50.5L4,50.5Z" />
+    <path
+        android:fillColor="#222222"
+        android:pathData="M48,34A14,14 0,1 1,47.99 34Z" />
+    <path
+        android:fillColor="#F5F5F5"
+        android:pathData="M48,40A8,8 0,1 1,47.99 40Z" />
+</vector>

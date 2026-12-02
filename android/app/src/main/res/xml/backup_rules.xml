@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La app no guarda datos sensibles propios; la sesión la gestiona Firebase. -->
+<full-backup-content />
