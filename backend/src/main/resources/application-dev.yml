@@ -2,6 +2,8 @@
 app:
   firebase:
     credentials-path: ${FIREBASE_CREDENTIALS_PATH:./secrets/firebase-service-account.json}
+  demo:
+    enabled: ${APP_DEMO_ENABLED:true}
 
 spring:
   jpa:

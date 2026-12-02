@@ -46,6 +46,9 @@ app:
   firebase:
     credentials-path: ${FIREBASE_CREDENTIALS_PATH:}
     check-revoked: false
+  demo:
+    # Carga usuarios y favoritos de demostración al arrancar (ver DemoData.kt). Activo en Docker y en dev.
+    enabled: ${APP_DEMO_ENABLED:false}
   pokeapi:
     base-url: ${POKEAPI_BASE_URL:https://pokeapi.co/api/v2}
     connect-timeout: 3s

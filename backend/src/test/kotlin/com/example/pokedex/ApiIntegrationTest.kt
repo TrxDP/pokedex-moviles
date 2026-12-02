@@ -4,13 +4,18 @@ import com.example.pokedex.auth.AuthenticatedUser
 import com.example.pokedex.auth.FirebaseAuthenticationException
 import com.example.pokedex.auth.FirebaseTokenVerifier
 import com.example.pokedex.common.error.ErrorCode
+import com.example.pokedex.demo.DemoData
+import com.example.pokedex.demo.DemoDataSeeder
 import com.example.pokedex.favorites.repository.FavoritePokemonRepository
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.UserRecord
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
 import org.mockito.kotlin.any
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
@@ -31,7 +36,7 @@ import org.springframework.test.web.servlet.post
  * Requiere `docker compose up -d db` y acceso a Internet, por eso se ejecuta solo con:
  *   POKEDEX_IT=true ./gradlew test
  */
-@SpringBootTest
+@SpringBootTest(properties = ["app.demo.enabled=false"])
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
 @EnabledIfEnvironmentVariable(named = "POKEDEX_IT", matches = "true")
@@ -60,6 +65,7 @@ class ApiIntegrationTest {
             when (val token = invocation.getArgument<String>(0)) {
                 "token-a" -> AuthenticatedUser("uid-a", "a@example.com", null)
                 "token-b" -> AuthenticatedUser("uid-b", "b@example.com", null)
+                "token-ash" -> AuthenticatedUser("demo-ash", "ash@pokedex.test", "Ash Ketchum")
                 "expired" -> throw FirebaseAuthenticationException(ErrorCode.AUTH_TOKEN_EXPIRED, "ID token has expired.")
                 else -> throw FirebaseAuthenticationException(ErrorCode.AUTH_TOKEN_INVALID, "Invalid token $token")
             }
@@ -210,5 +216,26 @@ class ApiIntegrationTest {
             status { isNotFound() }
             jsonPath("$.code") { value("FAVORITE_NOT_FOUND") }
         }
+    }
+
+    @Test
+    fun `demo seeder loads favorites that the api serves to the demo user, without duplicates`() {
+        DemoData.users.forEach { user ->
+            val record: UserRecord = mock { on { uid } doReturn user.uid }
+            whenever(firebaseAuth.getUser(user.uid)).thenReturn(record)
+        }
+        val seeder = DemoDataSeeder(firebaseAuth, repository)
+
+        seeder.run(org.springframework.boot.DefaultApplicationArguments())
+        seeder.run(org.springframework.boot.DefaultApplicationArguments()) // segundo arranque: no duplica
+
+        mockMvc.get("/api/v1/me/favorites") { header("Authorization", "Bearer token-ash") }.andExpect {
+            status { isOk() }
+            jsonPath("$.length()") { value(5) }
+            jsonPath("$[0].pokemonName") { value("pikachu") }
+            jsonPath("$[0].nickname") { value("Sparky") }
+        }
+        val total = DemoData.users.sumOf { it.favorites.size }
+        org.junit.jupiter.api.Assertions.assertEquals(total.toLong(), repository.count())
     }
 }

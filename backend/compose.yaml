@@ -38,6 +38,8 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:-pokedex}
       FIREBASE_CREDENTIALS_PATH: /run/secrets/firebase_service_account
       POKEAPI_BASE_URL: ${POKEAPI_BASE_URL:-https://pokeapi.co/api/v2}
+      # Usuarios y favoritos de demostración (APP_DEMO_ENABLED=false para desactivarlos)
+      APP_DEMO_ENABLED: ${APP_DEMO_ENABLED:-true}
     secrets:
       - firebase_service_account
 
