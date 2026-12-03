@@ -7,7 +7,9 @@ import com.example.pokedex.battle.BattleListener
 import com.example.pokedex.battle.BattlePokemon
 import com.example.pokedex.core.AppError
 import com.example.pokedex.core.AppResult
+import com.example.pokedex.data.repository.BattleHistoryRepository
 import com.example.pokedex.data.repository.PokemonRepository
+import com.example.pokedex.model.BattleRecord
 import com.example.pokedex.presentation.common.Formatters
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -17,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Instant
 import javax.inject.Inject
 import kotlin.random.Random
 
@@ -69,6 +72,7 @@ data class BattleUiState(
 @HiltViewModel
 class BattleViewModel @Inject constructor(
     private val pokemonRepository: PokemonRepository,
+    private val battleHistoryRepository: BattleHistoryRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BattleUiState())
@@ -196,7 +200,25 @@ class BattleViewModel @Inject constructor(
                 battle.nextTurn()
             }
             _uiState.update { it.copy(isFighting = false) }
+            saveResult(battle, first, second)
         }
+    }
+
+    /** Guarda el resultado en la base de datos local (Room) para el historial de combates. */
+    private suspend fun saveResult(battle: Battle, first: BattlePokemon, second: BattlePokemon) {
+        val winner = battle.winner ?: return
+        battleHistoryRepository.save(
+            BattleRecord(
+                leftName = first.label,
+                leftSpriteUrl = first.spriteUrl,
+                rightName = second.label,
+                rightSpriteUrl = second.spriteUrl,
+                winnerName = winner.label,
+                winnerIsLeft = winner === first,
+                turns = battle.turnCount,
+                createdAt = Instant.now(),
+            ),
+        )
     }
 
     private fun BattleUiState.fighter(side: BattleSide): FighterUiState = if (side == BattleSide.LEFT) left else right
