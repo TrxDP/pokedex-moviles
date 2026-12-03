@@ -5,12 +5,15 @@ import androidx.lifecycle.viewModelScope
 import com.example.pokedex.core.AppError
 import com.example.pokedex.core.AppResult
 import com.example.pokedex.data.repository.PokemonRepository
+import com.example.pokedex.data.repository.RecentSearchesRepository
 import com.example.pokedex.model.PokemonSummary
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -42,10 +45,15 @@ data class PokemonListUiState(
 @HiltViewModel
 class PokemonListViewModel @Inject constructor(
     private val repository: PokemonRepository,
+    private val recentSearchesRepository: RecentSearchesRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PokemonListUiState())
     val uiState: StateFlow<PokemonListUiState> = _uiState.asStateFlow()
+
+    /** Últimas búsquedas del usuario, guardadas en el dispositivo (DataStore). */
+    val recentSearches: StateFlow<List<String>> = recentSearchesRepository.recent
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private var nextOffset = 0
     private var pageJob: Job? = null
@@ -117,12 +125,23 @@ class PokemonListViewModel @Inject constructor(
         _uiState.update {
             it.copy(mode = ListMode.SEARCH, submittedQuery = query, isSearching = true, searchError = null, searchResults = emptyList())
         }
+        viewModelScope.launch { recentSearchesRepository.add(query) }
         searchJob = viewModelScope.launch {
             when (val result = repository.search(query)) {
                 is AppResult.Success -> _uiState.update { it.copy(isSearching = false, searchResults = result.data) }
                 is AppResult.Failure -> _uiState.update { it.copy(isSearching = false, searchError = result.error) }
             }
         }
+    }
+
+    /** Toca una búsqueda reciente: la escribe en el campo y la ejecuta. */
+    fun searchRecent(query: String) {
+        _uiState.update { it.copy(query = query, queryTooShort = false) }
+        search()
+    }
+
+    fun clearRecentSearches() {
+        viewModelScope.launch { recentSearchesRepository.clear() }
     }
 
     /** Vuelve al modo navegación conservando la lista paginada ya cargada. */
