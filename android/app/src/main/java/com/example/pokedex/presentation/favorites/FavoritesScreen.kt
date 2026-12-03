@@ -22,6 +22,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -86,12 +87,16 @@ fun FavoritesScreen(
                     ErrorState(message = stringResource(state.error!!.toMessageRes()), onRetry = viewModel::refresh)
                 state.hasLoaded && state.favorites.isEmpty() ->
                     EmptyState(message = stringResource(R.string.favorites_empty))
-                else -> FavoritesList(
-                    favorites = state.favorites,
-                    onPokemonClick = onPokemonClick,
-                    onEdit = viewModel::startEdit,
-                    onDelete = viewModel::requestDelete,
-                )
+                else -> Column(modifier = Modifier.fillMaxSize()) {
+                    if (state.isOffline) OfflineBanner(onRetry = viewModel::refresh)
+                    FavoritesList(
+                        favorites = state.favorites,
+                        actionsEnabled = !state.isOffline,
+                        onPokemonClick = onPokemonClick,
+                        onEdit = viewModel::startEdit,
+                        onDelete = viewModel::requestDelete,
+                    )
+                }
             }
             if (state.hasLoaded && state.isLoading) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter))
@@ -123,9 +128,29 @@ fun FavoritesScreen(
     }
 }
 
+/** Aviso de que se muestran los favoritos guardados en el dispositivo (Room) por falta de conexión. */
+@Composable
+private fun OfflineBanner(onRetry: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.tertiaryContainer, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.favorites_offline_banner),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+        }
+    }
+}
+
 @Composable
 private fun FavoritesList(
     favorites: List<Favorite>,
+    actionsEnabled: Boolean,
     onPokemonClick: (Int) -> Unit,
     onEdit: (Favorite) -> Unit,
     onDelete: (Favorite) -> Unit,
@@ -138,6 +163,7 @@ private fun FavoritesList(
         items(favorites, key = { it.pokemonId }) { favorite ->
             FavoriteItem(
                 favorite = favorite,
+                actionsEnabled = actionsEnabled,
                 onClick = { onPokemonClick(favorite.pokemonId) },
                 onEdit = { onEdit(favorite) },
                 onDelete = { onDelete(favorite) },
@@ -149,6 +175,7 @@ private fun FavoritesList(
 @Composable
 private fun FavoriteItem(
     favorite: Favorite,
+    actionsEnabled: Boolean,
     onClick: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
@@ -192,14 +219,14 @@ private fun FavoriteItem(
                 }
             }
             Column {
-                IconButton(onClick = onEdit) {
+                IconButton(onClick = onEdit, enabled = actionsEnabled) {
                     Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.favorite_edit))
                 }
-                IconButton(onClick = onDelete) {
+                IconButton(onClick = onDelete, enabled = actionsEnabled) {
                     Icon(
                         Icons.Filled.Delete,
                         contentDescription = stringResource(R.string.favorite_delete),
-                        tint = MaterialTheme.colorScheme.error,
+                        tint = if (actionsEnabled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline,
                     )
                 }
             }

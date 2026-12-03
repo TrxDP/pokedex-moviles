@@ -27,6 +27,8 @@ data class FavoritesUiState(
     val isLoading: Boolean = false,
     val hasLoaded: Boolean = false,
     val error: AppError? = null,
+    /** true si la lista viene de la copia local porque no hay conexión con el backend. */
+    val isOffline: Boolean = false,
     /** Favorito cuyo diálogo de edición está abierto. */
     val editing: Favorite? = null,
     val isSaving: Boolean = false,
@@ -57,7 +59,12 @@ class FavoritesViewModel @Inject constructor(
         refreshJob = viewModelScope.launch {
             when (val result = repository.getFavorites()) {
                 is AppResult.Success -> _uiState.update {
-                    it.copy(favorites = result.data, isLoading = false, hasLoaded = true)
+                    it.copy(
+                        favorites = result.data.items,
+                        isLoading = false,
+                        hasLoaded = true,
+                        isOffline = result.data.fromCache,
+                    )
                 }
                 is AppResult.Failure -> {
                     _uiState.update { it.copy(isLoading = false, error = result.error) }
