@@ -17,3 +17,6 @@ secrets/*
 
 # Logs
 *.log
+
+# Configuración local del IDE
+local.properties
