@@ -2,10 +2,15 @@ package com.example.pokedex.data.repository
 
 import com.example.pokedex.core.AppResult
 import com.example.pokedex.model.Favorite
+import com.example.pokedex.model.FavoritesSnapshot
 
-/** CRUD de favoritos contra el backend (fuente de verdad: PostgreSQL). Sin almacenamiento local. */
+/**
+ * CRUD de favoritos contra el backend (fuente de verdad: PostgreSQL).
+ * Cada respuesta correcta se copia en la base de datos local (Room) para poder consultarla sin conexión.
+ */
 interface FavoritesRepository {
-    suspend fun getFavorites(): AppResult<List<Favorite>>
+    /** Lista del backend; si no hay conexión, la copia local (fromCache = true). */
+    suspend fun getFavorites(): AppResult<FavoritesSnapshot>
 
     /** `Success(null)` si el Pokémon no es favorito (404 del backend). */
     suspend fun getFavorite(pokemonId: Int): AppResult<Favorite?>

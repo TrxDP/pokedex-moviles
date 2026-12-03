@@ -10,3 +10,10 @@ data class Favorite(
     val notes: String?,
     val createdAt: Instant?,
 )
+
+/** Lista de favoritos junto con su origen: el backend o la copia local del dispositivo. */
+data class FavoritesSnapshot(
+    val items: List<Favorite>,
+    /** true si el backend no respondió y se muestra la copia guardada en el dispositivo. */
+    val fromCache: Boolean,
+)
