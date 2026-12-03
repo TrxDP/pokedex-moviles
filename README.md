@@ -48,6 +48,22 @@ flowchart LR
 5. **Combate por turnos** (*Pokémon Stadium Lite*): dos Pokémon cargados por nombre/número o al azar.
 6. Manejo uniforme de errores (sin conexión, servidor caído, sesión expirada) con opción de reintentar.
 
+## Capturas de pantalla
+
+Tomadas en el emulador (Android 16, API 36) con la cuenta demo `ash@pokedex.test`.
+
+| Inicio de sesión | Registro | Pokédex | Búsqueda |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/capturas/01-login.png" width="200" alt="Inicio de sesión"> | <img src="docs/capturas/01b-registro.png" width="200" alt="Registro"> | <img src="docs/capturas/02-pokedex.png" width="200" alt="Pokédex"> | <img src="docs/capturas/03-busqueda.png" width="200" alt="Búsqueda"> |
+
+| Detalle | Favoritos | Perfil |
+|:---:|:---:|:---:|
+| <img src="docs/capturas/04-detalle.png" width="200" alt="Detalle de Charizard"> | <img src="docs/capturas/05-favoritos.png" width="200" alt="Favoritos"> | <img src="docs/capturas/08-perfil.png" width="200" alt="Perfil"> |
+
+| Combate en curso | Combate terminado |
+|:---:|:---:|
+| <img src="docs/capturas/06-combate.png" width="200" alt="Combate en curso"> | <img src="docs/capturas/07-combate-ganador.png" width="200" alt="Combate terminado"> |
+
 ## Lo que aplicamos de lo visto en clase
 
 | Tema del curso | Dónde está en el proyecto |
