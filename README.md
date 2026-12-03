@@ -36,7 +36,9 @@ flowchart LR
 | [`android/`](android/README.md) | App móvil: MVVM, Hilt, Retrofit, Navigation Compose, Coil, Firebase Auth |
 | [`backend/`](backend/README.md) | API REST: monolito modular, Spring Security, JPA + Flyway, Docker Compose |
 | [`backend/docs/api-contract.md`](backend/docs/api-contract.md) | Contrato de integración entre ambos |
-| [`docs/SRS_Pokedex_Movil.docx`](docs/SRS_Pokedex_Movil.docx) | Especificación de Requisitos de Software (SRS, ISO/IEC/IEEE 29148) — también en [PDF](docs/SRS_Pokedex_Movil.pdf) |
+| [`docs/SRS_Pokedex_Movil.docx`](docs/SRS_Pokedex_Movil.docx) | Especificación de Requisitos de Software según **IEEE 830** (v1.1), también en [PDF](docs/SRS_Pokedex_Movil.pdf) |
+| [`docs/diseno/guia-figma.md`](docs/diseno/guia-figma.md) | Guía de estilo y pasos para los diseños en Figma |
+| [`docs/gestion/trello.md`](docs/gestion/trello.md) | Tablero Kanban: listas, tarjetas y enlaces a commits |
 | [`docs/`](docs) | Planes de desarrollo del backend y del frontend |
 
 ## Funcionalidades
