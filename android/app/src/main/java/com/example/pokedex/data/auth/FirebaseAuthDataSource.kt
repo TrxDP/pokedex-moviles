@@ -4,6 +4,7 @@ import com.example.pokedex.model.AuthState
 import com.example.pokedex.model.AuthUser
 import com.google.firebase.FirebaseException
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.userProfileChangeRequest
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -33,17 +35,20 @@ class FirebaseAuthDataSource @Inject constructor(
     override val uidChanges: Flow<String?>
         get() = authState.map { (it as? AuthState.Authenticated)?.user?.uid }.distinctUntilChanged()
 
-    val authState: Flow<AuthState> = callbackFlow {
-        val listener = FirebaseAuth.AuthStateListener { auth ->
-            val user = auth.currentUser
-            trySend(
-                if (user != null) AuthState.Authenticated(AuthUser(uid = user.uid, email = user.email))
-                else AuthState.Unauthenticated,
-            )
-        }
-        firebaseAuth.addAuthStateListener(listener)
-        awaitClose { firebaseAuth.removeAuthStateListener(listener) }
-    }.distinctUntilChanged()
+    /** Emite cuando cambia el perfil (nick): el AuthStateListener de Firebase no avisa esos cambios. */
+    private val profileUpdates = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    val authState: Flow<AuthState> = merge(
+        callbackFlow {
+            val listener = FirebaseAuth.AuthStateListener { trySend(snapshot()) }
+            firebaseAuth.addAuthStateListener(listener)
+            awaitClose { firebaseAuth.removeAuthStateListener(listener) }
+        },
+        profileUpdates.map { snapshot() },
+    ).distinctUntilChanged()
+
+    private fun snapshot(): AuthState =
+        currentUser?.let { AuthState.Authenticated(it) } ?: AuthState.Unauthenticated
 
     private val _sessionExpired = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
@@ -51,14 +56,23 @@ class FirebaseAuthDataSource @Inject constructor(
     val sessionExpired: SharedFlow<Unit> = _sessionExpired.asSharedFlow()
 
     val currentUser: AuthUser?
-        get() = firebaseAuth.currentUser?.let { AuthUser(uid = it.uid, email = it.email) }
+        get() = firebaseAuth.currentUser?.let { AuthUser(uid = it.uid, email = it.email, nickname = it.displayName) }
 
     suspend fun signIn(email: String, password: String) {
         firebaseAuth.signInWithEmailAndPassword(email, password).await()
     }
 
-    suspend fun signUp(email: String, password: String) {
+    /** Crea la cuenta y guarda el [nickname] como nombre visible del perfil de Firebase. */
+    suspend fun signUp(email: String, password: String, nickname: String) {
         firebaseAuth.createUserWithEmailAndPassword(email, password).await()
+        updateNickname(nickname)
+    }
+
+    /** Cambia el nick (nombre visible) del usuario con sesión iniciada. */
+    suspend fun updateNickname(nickname: String) {
+        val user = firebaseAuth.currentUser ?: return
+        user.updateProfile(userProfileChangeRequest { displayName = nickname }).await()
+        profileUpdates.tryEmit(Unit)
     }
 
     /**

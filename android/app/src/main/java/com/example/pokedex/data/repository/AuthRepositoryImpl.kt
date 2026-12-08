@@ -26,8 +26,11 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun signIn(email: String, password: String): AppResult<Unit> =
         runFirebase { dataSource.signIn(email.trim(), password) }
 
-    override suspend fun signUp(email: String, password: String): AppResult<Unit> =
-        runFirebase { dataSource.signUp(email.trim(), password) }
+    override suspend fun signUp(email: String, password: String, nickname: String): AppResult<Unit> =
+        runFirebase { dataSource.signUp(email.trim(), password, nickname.trim()) }
+
+    override suspend fun updateNickname(nickname: String): AppResult<Unit> =
+        runFirebase { dataSource.updateNickname(nickname.trim()) }
 
     override suspend fun sendPasswordReset(email: String): AppResult<Unit> =
         when (val result = runFirebase { dataSource.sendPasswordReset(email.trim()) }) {
