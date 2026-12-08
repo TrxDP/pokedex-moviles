@@ -6,6 +6,8 @@ import com.example.pokedex.core.AppError
 import com.example.pokedex.core.AppResult
 import com.example.pokedex.data.repository.PokemonRepository
 import com.example.pokedex.data.repository.RecentSearchesRepository
+import com.example.pokedex.model.PokemonCatalog
+import com.example.pokedex.model.PokemonFilter
 import com.example.pokedex.model.PokemonSummary
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -36,10 +38,15 @@ data class PokemonListUiState(
     val searchResults: List<PokemonSummary> = emptyList(),
     val isSearching: Boolean = false,
     val searchError: AppError? = null,
+    // Filtros (solo en modo navegación)
+    val filter: PokemonFilter = PokemonFilter(),
+    val availableTypes: List<String> = PokemonCatalog.TYPES,
+    /** Total de Pokémon que cumplen el filtro activo (lo informa el backend). */
+    val filteredCount: Int? = null,
 )
 
 /**
- * Listado incremental por offset (sin Paging 3) y búsqueda por nombre.
+ * Listado incremental por offset (sin Paging 3), filtros por tipo y generación, y búsqueda por nombre.
  * El estado vive en el ViewModel: rotar la pantalla no reinicia la lista.
  */
 @HiltViewModel
@@ -60,6 +67,30 @@ class PokemonListViewModel @Inject constructor(
     private var searchJob: Job? = null
 
     init {
+        loadInitial()
+        loadTypes()
+    }
+
+    /** Lista de tipos del backend; si falla, se mantiene la lista conocida de la app. */
+    private fun loadTypes() {
+        viewModelScope.launch {
+            val result = repository.getTypes()
+            if (result is AppResult.Success && result.data.isNotEmpty()) {
+                _uiState.update { it.copy(availableTypes = result.data) }
+            }
+        }
+    }
+
+    fun setTypeFilter(type: String?) = applyFilter(_uiState.value.filter.copy(type = type))
+
+    fun setGenerationFilter(generation: Int?) = applyFilter(_uiState.value.filter.copy(generation = generation))
+
+    fun clearFilters() = applyFilter(PokemonFilter())
+
+    /** Cambiar un filtro reinicia el listado desde la primera página. */
+    private fun applyFilter(filter: PokemonFilter) {
+        if (filter == _uiState.value.filter) return
+        _uiState.update { it.copy(filter = filter, filteredCount = null) }
         loadInitial()
     }
 
@@ -87,13 +118,15 @@ class PokemonListViewModel @Inject constructor(
     }
 
     private suspend fun fetchNextPage(initial: Boolean) {
-        when (val result = repository.getPokemonPage(offset = nextOffset, limit = PAGE_SIZE)) {
+        val filter = _uiState.value.filter
+        when (val result = repository.getPokemonPage(offset = nextOffset, limit = PAGE_SIZE, filter = filter)) {
             is AppResult.Success -> {
                 val page = result.data
                 nextOffset += page.items.size
                 _uiState.update { state ->
                     state.copy(
                         items = (state.items + page.items).distinctBy { it.id },
+                        filteredCount = if (filter.isActive) page.total else null,
                         isLoadingInitial = false,
                         isLoadingMore = false,
                         endReached = !page.hasMore || page.items.isEmpty(),

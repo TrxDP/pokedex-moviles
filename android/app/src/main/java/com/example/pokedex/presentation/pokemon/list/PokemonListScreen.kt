@@ -1,5 +1,6 @@
 package com.example.pokedex.presentation.pokemon.list
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -19,10 +22,14 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,10 +43,15 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -47,7 +59,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pokedex.R
+import com.example.pokedex.model.PokemonCatalog
+import com.example.pokedex.model.PokemonFilter
 import com.example.pokedex.model.PokemonSummary
+import com.example.pokedex.presentation.common.Formatters
+import com.example.pokedex.presentation.common.typeLabelRes
+import com.example.pokedex.presentation.theme.typeColor
 import com.example.pokedex.presentation.common.components.EmptyState
 import com.example.pokedex.presentation.common.components.ErrorState
 import com.example.pokedex.presentation.common.components.LoadingIndicator
@@ -127,6 +144,17 @@ fun PokemonListScreen(
                 )
             }
 
+            if (state.mode == ListMode.BROWSE) {
+                FiltersRow(
+                    filter = state.filter,
+                    types = state.availableTypes,
+                    filteredCount = state.filteredCount,
+                    onTypeSelected = viewModel::setTypeFilter,
+                    onGenerationSelected = viewModel::setGenerationFilter,
+                    onClear = viewModel::clearFilters,
+                )
+            }
+
             Box(modifier = Modifier.weight(1f)) {
                 when (state.mode) {
                     ListMode.BROWSE -> BrowseContent(state, browseGridState, onPokemonClick, viewModel)
@@ -165,6 +193,98 @@ private fun RecentSearchesRow(
     }
 }
 
+/** Filtros por tipo y generación (menús desplegables) con contador de resultados. */
+@Composable
+private fun FiltersRow(
+    filter: PokemonFilter,
+    types: List<String>,
+    filteredCount: Int?,
+    onTypeSelected: (String?) -> Unit,
+    onGenerationSelected: (Int?) -> Unit,
+    onClear: () -> Unit,
+) {
+    val regions = stringArrayResource(R.array.generation_regions)
+    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            var typeMenu by remember { mutableStateOf(false) }
+            Box {
+                FilterChip(
+                    selected = filter.type != null,
+                    onClick = { typeMenu = true },
+                    label = { Text(filter.type?.let { typeName(it) } ?: stringResource(R.string.filter_type)) },
+                    leadingIcon = filter.type?.let { type -> { TypeDot(type) } },
+                    trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) },
+                )
+                DropdownMenu(expanded = typeMenu, onDismissRequest = { typeMenu = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.filter_all_types)) },
+                        onClick = { typeMenu = false; onTypeSelected(null) },
+                    )
+                    types.forEach { type ->
+                        DropdownMenuItem(
+                            text = { Text(typeName(type)) },
+                            leadingIcon = { TypeDot(type) },
+                            onClick = { typeMenu = false; onTypeSelected(type) },
+                        )
+                    }
+                }
+            }
+
+            var generationMenu by remember { mutableStateOf(false) }
+            Box {
+                FilterChip(
+                    selected = filter.generation != null,
+                    onClick = { generationMenu = true },
+                    label = {
+                        Text(
+                            filter.generation?.let { stringResource(R.string.filter_generation_short, it) }
+                                ?: stringResource(R.string.filter_generation),
+                        )
+                    },
+                    trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) },
+                )
+                DropdownMenu(expanded = generationMenu, onDismissRequest = { generationMenu = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.filter_all_generations)) },
+                        onClick = { generationMenu = false; onGenerationSelected(null) },
+                    )
+                    PokemonCatalog.GENERATIONS.forEach { generation ->
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.filter_generation_value, generation, regions.getOrElse(generation - 1) { "" })) },
+                            onClick = { generationMenu = false; onGenerationSelected(generation) },
+                        )
+                    }
+                }
+            }
+
+            if (filter.isActive) {
+                TextButton(onClick = onClear) { Text(stringResource(R.string.filter_clear)) }
+            }
+        }
+        if (filter.isActive && filteredCount != null) {
+            Text(
+                text = stringResource(R.string.filter_result_count, filteredCount),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun typeName(type: String): String =
+    typeLabelRes(type)?.let { stringResource(it) } ?: Formatters.displayName(type)
+
+@Composable
+private fun TypeDot(type: String) {
+    Box(
+        modifier = Modifier
+            .size(12.dp)
+            .clip(CircleShape)
+            .background(typeColor(type)),
+    )
+}
+
 @Composable
 private fun BrowseContent(
     state: PokemonListUiState,
@@ -176,6 +296,8 @@ private fun BrowseContent(
         state.isLoadingInitial && state.items.isEmpty() -> LoadingIndicator()
         state.error != null && state.items.isEmpty() ->
             ErrorState(message = stringResource(state.error.toMessageRes()), onRetry = viewModel::loadInitial)
+        state.filter.isActive && state.items.isEmpty() && state.endReached ->
+            EmptyState(message = stringResource(R.string.filter_empty))
         else -> {
             // Carga incremental: cuando el último elemento visible está a <= 5 del final.
             LaunchedEffect(gridState) {

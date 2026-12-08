@@ -63,6 +63,28 @@
     <string name="search_results_title">Resultados para \"%1$s\"</string>
     <string name="list_end">Has llegado al final de la Pokédex.</string>
 
+    <!-- Filtros de la Pokédex -->
+    <string name="filter_type">Tipo</string>
+    <string name="filter_generation">Generación</string>
+    <string name="filter_all_types">Todos los tipos</string>
+    <string name="filter_all_generations">Todas las generaciones</string>
+    <string name="filter_generation_value">Gen %1$d · %2$s</string>
+    <string name="filter_generation_short">Gen %1$d</string>
+    <string name="filter_clear">Limpiar</string>
+    <string name="filter_result_count">%1$d Pokémon con estos filtros</string>
+    <string name="filter_empty">No hay Pokémon con esos filtros.</string>
+    <string-array name="generation_regions">
+        <item>Kanto</item>
+        <item>Johto</item>
+        <item>Hoenn</item>
+        <item>Sinnoh</item>
+        <item>Teselia</item>
+        <item>Kalos</item>
+        <item>Alola</item>
+        <item>Galar</item>
+        <item>Paldea</item>
+    </string-array>
+
     <!-- Detalle -->
     <string name="height">Altura</string>
     <string name="weight">Peso</string>
