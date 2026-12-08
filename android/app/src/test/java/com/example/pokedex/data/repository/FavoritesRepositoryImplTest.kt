@@ -11,6 +11,7 @@ import com.example.pokedex.data.remote.dto.FavoriteDto
 import com.example.pokedex.data.remote.dto.PokemonDetailDto
 import com.example.pokedex.data.remote.dto.PokemonPageDto
 import com.example.pokedex.data.remote.dto.PokemonSearchDto
+import com.example.pokedex.data.remote.dto.PokemonTypesDto
 import com.example.pokedex.data.remote.dto.UpdateFavoriteRequest
 import com.example.pokedex.model.FavoritesSnapshot
 import kotlinx.coroutines.flow.Flow
@@ -33,7 +34,8 @@ class FavoritesRepositoryImplTest {
             return FavoriteDto(body.pokemonId, "pokemon-${body.pokemonId}").also { favorites = favorites + it }
         }
         override suspend fun removeFavorite(pokemonId: Int) { checkNetwork(); favorites = favorites.filterNot { it.pokemonId == pokemonId } }
-        override suspend fun getPokemonPage(limit: Int, offset: Int): PokemonPageDto = throw UnsupportedOperationException()
+        override suspend fun getPokemonPage(limit: Int, offset: Int, type: String?, generation: Int?): PokemonPageDto = throw UnsupportedOperationException()
+        override suspend fun getPokemonTypes(): PokemonTypesDto = throw UnsupportedOperationException()
         override suspend fun getPokemon(id: Int): PokemonDetailDto = throw UnsupportedOperationException()
         override suspend fun searchPokemon(name: String): PokemonSearchDto = throw UnsupportedOperationException()
         override suspend fun getFavorite(pokemonId: Int): FavoriteDto = throw UnsupportedOperationException()
