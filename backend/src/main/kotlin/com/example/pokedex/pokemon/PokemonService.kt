@@ -62,14 +62,22 @@ class PokemonService(
                 .map { it.name },
         )
 
+    /**
+     * Listado sin filtros paginado sobre PokéAPI. Se limita a la Pokédex Nacional (1–1025): PokéAPI lista
+     * después las formas especiales (Mega, Gigamax, regionales…) con ids mayores, y esas se ocultan.
+     */
     private fun listAll(limit: Int, offset: Int): PokemonPageResponse {
-        val page = client.fetchPage(limit, offset)
-        val results = page.results.mapNotNull(mapper::toSummary)
+        val total = minOf(PokemonGenerations.MAX_NATIONAL_ID, client.fetchPage(1, 0).count)
+        if (offset >= total) {
+            return PokemonPageResponse(count = total, limit = limit, offset = offset, hasMore = false, results = emptyList())
+        }
+        val page = client.fetchPage(minOf(limit, total - offset), offset)
+        val results = page.results.mapNotNull(mapper::toSummary).filter { it.id <= PokemonGenerations.MAX_NATIONAL_ID }
         return PokemonPageResponse(
-            count = page.count,
+            count = total,
             limit = limit,
             offset = offset,
-            hasMore = offset + page.results.size < page.count,
+            hasMore = offset + results.size < total,
             results = results,
         )
     }
@@ -79,6 +87,7 @@ class PokemonService(
     /**
      * Búsqueda por nombre: primero coincidencias por prefijo, luego las que contienen el texto.
      * Orden alfabético dentro de cada grupo y máximo [MAX_SEARCH_RESULTS] resultados.
+     * Las formas especiales (ids mayores a la Pokédex Nacional) se excluyen.
      */
     fun search(rawName: String): PokemonSearchResponse {
         val query = rawName.trim().lowercase(Locale.ROOT)
@@ -96,6 +105,7 @@ class PokemonService(
         val results = (prefixMatches + containsMatches)
             .asSequence()
             .mapNotNull(mapper::toSummary)
+            .filter { it.id <= PokemonGenerations.MAX_NATIONAL_ID }
             .take(MAX_SEARCH_RESULTS)
             .toList()
 
