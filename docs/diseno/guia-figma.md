@@ -96,6 +96,15 @@ tienen esquinas de **12 px**, los chips de tipo son píldoras (esquinas al 50 %)
 | 15 Error sin servidor | `14-error-sin-servidor.png` | RF-18 |
 | 16 Pokédex (tema oscuro) | `15-modo-oscuro-pokedex.png` | RNF de usabilidad |
 | 17 Detalle (tema oscuro) | `16-modo-oscuro-detalle.png` | RNF de usabilidad |
+| 18 Recuperar contraseña | `17-recuperar-contrasena.png` | RF-23 |
+| 19 Correo enviado | `18-correo-enviado.png` | RF-23 |
+| 20 Filtro por tipo (menú) | `19-filtro-tipos.png` | RF-24 |
+| 21 Filtro por generación (menú) | `20-filtro-generaciones.png` | RF-24 |
+| 22 Filtros combinados | `21-filtros-combinados.png` | RF-24 |
+| 23 Saludo con nick | `22-saludo-con-nick.png` | RF-25 |
+| 24 Perfil con nick | `23-perfil-con-nick.png` | RF-25 |
+| 25 Editar nick (diálogo) | `24-editar-nick.png` | RF-26 |
+| 26 Nick actualizado | `25-nick-actualizado.png` | RF-26 |
 
 ## 4. Anotaciones (lo que el profe valora)
 
@@ -122,6 +131,11 @@ desde el elemento hasta el marco de destino:
 | Combate | Botón "¡Pelear!" | Combate terminado | Dissolve |
 | Combate | Ícono de lista | Historial de combates | Slide in → |
 | Perfil | "Cerrar sesión" | Inicio de sesión | Dissolve |
+| Inicio de sesión | "¿Olvidaste tu contraseña?" | Recuperar contraseña | Slide in → |
+| Recuperar contraseña | "Enviar enlace" | Correo enviado | Dissolve |
+| Pokédex | Chip "Tipo" | Filtro por tipo (menú) | Open overlay |
+| Pokédex | Chip "Generación" | Filtro por generación (menú) | Open overlay |
+| Perfil | "Editar nick" | Editar nick (diálogo) | Open overlay |
 
 Marca **Inicio de sesión** como *Flow starting point* y pulsa ▶ (*Present*) para probarlo.
 
