@@ -14,6 +14,23 @@ data class PokemonPage(
     val hasMore: Boolean,
 )
 
+/** Filtros del listado. null = sin filtrar por ese criterio. */
+data class PokemonFilter(
+    val type: String? = null,
+    val generation: Int? = null,
+) {
+    val isActive: Boolean get() = type != null || generation != null
+}
+
+/** Valores conocidos para los filtros (se usan si el backend no responde la lista de tipos). */
+object PokemonCatalog {
+    val TYPES = listOf(
+        "normal", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel",
+        "fire", "water", "grass", "electric", "psychic", "ice", "dragon", "dark", "fairy",
+    )
+    val GENERATIONS = 1..9
+}
+
 data class PokemonDetail(
     val id: Int,
     val name: String,
