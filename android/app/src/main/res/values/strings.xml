@@ -138,6 +138,7 @@
     <!-- Perfil -->
     <string name="profile_title">Perfil</string>
     <string name="profile_nickname">Nick</string>
+    <string name="profile_edit_nickname">Editar nick</string>
     <string name="profile_nickname_missing">Sin nick (se muestra tu correo)</string>
     <string name="profile_email">Correo</string>
     <string name="profile_uid">ID de usuario</string>
