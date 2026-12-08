@@ -79,7 +79,10 @@ fun AppNavHost(
         }
 
         composable<Routes.PokemonList> {
-            PokemonListScreen(onPokemonClick = { id -> navController.navigate(Routes.PokemonDetail(id)) })
+            PokemonListScreen(
+                onPokemonClick = { id -> navController.navigate(Routes.PokemonDetail(id)) },
+                greetingName = (authState as? AuthState.Authenticated)?.user?.displayLabel,
+            )
         }
 
         composable<Routes.PokemonDetail> {

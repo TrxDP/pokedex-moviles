@@ -54,7 +54,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            val initial = user?.email?.firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+            val initial = user?.displayLabel?.firstOrNull()?.uppercaseChar()?.toString() ?: "?"
             Box(
                 modifier = Modifier
                     .size(88.dp)
@@ -68,10 +68,12 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
                     color = MaterialTheme.colorScheme.onPrimary,
                 )
             }
-            Text(text = user?.email ?: unknown, style = MaterialTheme.typography.titleLarge)
+            Text(text = user?.displayLabel ?: unknown, style = MaterialTheme.typography.titleLarge)
 
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    InfoRow(stringResource(R.string.profile_nickname), user?.nickname?.takeIf { it.isNotBlank() } ?: stringResource(R.string.profile_nickname_missing))
+                    HorizontalDivider()
                     InfoRow(stringResource(R.string.profile_email), user?.email ?: unknown)
                     HorizontalDivider()
                     InfoRow(stringResource(R.string.profile_uid), user?.uid ?: unknown)
