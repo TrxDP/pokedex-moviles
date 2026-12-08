@@ -126,6 +126,18 @@ class ApiIntegrationTest {
         mockMvc.get("/api/v1/pokemon/search?name=a") { header("Authorization", "Bearer token-a") }.andExpect {
             status { isBadRequest() }
         }
+        // Sin formas especiales: la Pokédex Nacional termina en Pecharunt (#1025)
+        mockMvc.get("/api/v1/pokemon?limit=5&offset=1024") { header("Authorization", "Bearer token-a") }.andExpect {
+            status { isOk() }
+            jsonPath("$.count") { value(1025) }
+            jsonPath("$.results.length()") { value(1) }
+            jsonPath("$.results[0].name") { value("pecharunt") }
+            jsonPath("$.hasMore") { value(false) }
+        }
+        mockMvc.get("/api/v1/pokemon/search?name=charizard") { header("Authorization", "Bearer token-a") }.andExpect {
+            status { isOk() }
+            jsonPath("$.results.length()") { value(1) }
+        }
         // Filtros por tipo y generación
         mockMvc.get("/api/v1/pokemon/types") { header("Authorization", "Bearer token-a") }.andExpect {
             status { isOk() }
