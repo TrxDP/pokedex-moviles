@@ -6,17 +6,63 @@ import com.example.pokedex.pokemon.client.PokeApiClient
 import com.example.pokedex.pokemon.dto.PokemonDetailResponse
 import com.example.pokedex.pokemon.dto.PokemonPageResponse
 import com.example.pokedex.pokemon.dto.PokemonSearchResponse
+import com.example.pokedex.pokemon.dto.PokemonTypesResponse
 import org.springframework.stereotype.Service
 import java.util.Locale
 
-/** Orquesta el catálogo: listado paginado, detalle y búsqueda por nombre. */
+/** Orquesta el catálogo: listado paginado (con filtros por tipo y generación), detalle, tipos y búsqueda. */
 @Service
 class PokemonService(
     private val client: PokeApiClient,
     private val mapper: PokemonMapper,
 ) {
 
-    fun list(limit: Int, offset: Int): PokemonPageResponse {
+    /**
+     * Listado paginado. Sin filtros se pagina directamente sobre PokéAPI; con [type] y/o [generation]
+     * se filtra la lista completa (cacheada), se ordena por número y se pagina en memoria.
+     */
+    fun list(limit: Int, offset: Int, type: String? = null, generation: Int? = null): PokemonPageResponse {
+        if (type == null && generation == null) return listAll(limit, offset)
+
+        val range = generation?.let {
+            PokemonGenerations.range(it)
+                ?: throw ApiException(ErrorCode.INVALID_PARAMETER, "Generation must be between ${PokemonGenerations.FIRST} and ${PokemonGenerations.LAST}.")
+        } ?: 1..PokemonGenerations.MAX_NATIONAL_ID
+
+        val candidates = if (type != null) {
+            val normalized = type.trim().lowercase(Locale.ROOT)
+            if (normalized !in types().types) {
+                throw ApiException(ErrorCode.INVALID_PARAMETER, "Unknown Pokémon type '$type'.")
+            }
+            client.fetchType(normalized).pokemon.map { it.pokemon }
+        } else {
+            client.fetchAllNames().results
+        }
+
+        val filtered = candidates
+            .mapNotNull(mapper::toSummary)
+            .filter { it.id in range }
+            .distinctBy { it.id }
+            .sortedBy { it.id }
+        val page = filtered.drop(offset).take(limit)
+        return PokemonPageResponse(
+            count = filtered.size,
+            limit = limit,
+            offset = offset,
+            hasMore = offset + page.size < filtered.size,
+            results = page,
+        )
+    }
+
+    /** Los 18 tipos jugables (se descartan "unknown", "shadow" y "stellar", que no tienen Pokémon normales). */
+    fun types(): PokemonTypesResponse =
+        PokemonTypesResponse(
+            client.fetchTypes().results
+                .filter { (mapper.extractTypeId(it.url) ?: Int.MAX_VALUE) <= PLAYABLE_TYPES }
+                .map { it.name },
+        )
+
+    private fun listAll(limit: Int, offset: Int): PokemonPageResponse {
         val page = client.fetchPage(limit, offset)
         val results = page.results.mapNotNull(mapper::toSummary)
         return PokemonPageResponse(
@@ -60,5 +106,6 @@ class PokemonService(
         const val MIN_QUERY_LENGTH = 2
         const val MAX_QUERY_LENGTH = 50
         const val MAX_SEARCH_RESULTS = 20
+        const val PLAYABLE_TYPES = 18
     }
 }
