@@ -29,7 +29,8 @@ class ForgotPasswordViewModelTest {
         override val sessionExpired: Flow<Unit> = emptyFlow()
         override val currentUser: AuthUser? = null
         override suspend fun signIn(email: String, password: String): AppResult<Unit> = AppResult.Success(Unit)
-        override suspend fun signUp(email: String, password: String): AppResult<Unit> = AppResult.Success(Unit)
+        override suspend fun signUp(email: String, password: String, nickname: String): AppResult<Unit> = AppResult.Success(Unit)
+        override suspend fun updateNickname(nickname: String): AppResult<Unit> = AppResult.Success(Unit)
         override suspend fun sendPasswordReset(email: String): AppResult<Unit> { sentEmails += email; return result }
         override fun signOut() = Unit
     }
