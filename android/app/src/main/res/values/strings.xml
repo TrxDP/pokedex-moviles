@@ -32,6 +32,8 @@
     <string name="field_invalid_email">Correo electrónico no válido</string>
     <string name="field_password_short">Mínimo %1$d caracteres</string>
     <string name="field_passwords_mismatch">Las contraseñas no coinciden</string>
+    <string name="field_nickname_length">Entre %1$d y %2$d caracteres</string>
+    <string name="field_nickname_characters">Solo letras, números, espacios, guion y guion bajo</string>
 
     <!-- Autenticación -->
     <string name="login_title">Iniciar sesión</string>
@@ -39,6 +41,9 @@
     <string name="register_title">Crear cuenta</string>
     <string name="register_subtitle">Regístrate con tu correo para guardar tus favoritos</string>
     <string name="email_label">Correo electrónico</string>
+    <string name="nickname_field_label">Nick</string>
+    <string name="nickname_field_hint">Así te verán en la app (máx. %1$d caracteres)</string>
+    <string name="greeting">¡Hola, %1$s!</string>
     <string name="password_label">Contraseña</string>
     <string name="confirm_password_label">Confirmar contraseña</string>
     <string name="show_password">Mostrar contraseña</string>
@@ -132,6 +137,8 @@
 
     <!-- Perfil -->
     <string name="profile_title">Perfil</string>
+    <string name="profile_nickname">Nick</string>
+    <string name="profile_nickname_missing">Sin nick (se muestra tu correo)</string>
     <string name="profile_email">Correo</string>
     <string name="profile_uid">ID de usuario</string>
     <string name="profile_server">Servidor</string>

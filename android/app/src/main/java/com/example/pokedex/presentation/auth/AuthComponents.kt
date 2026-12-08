@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -39,6 +40,9 @@ fun FieldError.message(): String = when (this) {
     FieldError.INVALID_EMAIL -> stringResource(R.string.field_invalid_email)
     FieldError.PASSWORD_TOO_SHORT -> stringResource(R.string.field_password_short, AuthValidators.MIN_PASSWORD_LENGTH)
     FieldError.PASSWORDS_DONT_MATCH -> stringResource(R.string.field_passwords_mismatch)
+    FieldError.NICKNAME_LENGTH ->
+        stringResource(R.string.field_nickname_length, AuthValidators.NICKNAME_MIN_LENGTH, AuthValidators.NICKNAME_MAX_LENGTH)
+    FieldError.NICKNAME_CHARACTERS -> stringResource(R.string.field_nickname_characters)
 }
 
 @Composable
@@ -61,6 +65,28 @@ internal fun AuthHeader(title: String, subtitle: String) {
             textAlign = TextAlign.Center,
         )
     }
+}
+
+@Composable
+internal fun NicknameField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    error: FieldError?,
+    enabled: Boolean,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(stringResource(R.string.nickname_field_label)) },
+        isError = error != null,
+        supportingText = {
+            Text(error?.message() ?: stringResource(R.string.nickname_field_hint, AuthValidators.NICKNAME_MAX_LENGTH))
+        },
+        singleLine = true,
+        enabled = enabled,
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable

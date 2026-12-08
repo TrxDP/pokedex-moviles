@@ -6,6 +6,8 @@ enum class FieldError {
     INVALID_EMAIL,
     PASSWORD_TOO_SHORT,
     PASSWORDS_DONT_MATCH,
+    NICKNAME_LENGTH,
+    NICKNAME_CHARACTERS,
 }
 
 /**
@@ -33,6 +35,23 @@ object AuthValidators {
     /** Para login: solo que no esté vacía (la regla de longitud es de Firebase). */
     fun validateLoginPassword(password: String): FieldError? =
         if (password.isEmpty()) FieldError.REQUIRED else null
+
+    const val NICKNAME_MIN_LENGTH = 3
+    const val NICKNAME_MAX_LENGTH = 20
+
+    /** Letras (con tildes y ñ), números, espacios, guion y guion bajo. */
+    private val NICKNAME_REGEX = Regex("^[\\p{L}0-9 _-]+$")
+
+    /** Nick: obligatorio, de 3 a 20 caracteres (sin contar espacios de los extremos). */
+    fun validateNickname(nickname: String): FieldError? {
+        val trimmed = nickname.trim()
+        return when {
+            trimmed.isEmpty() -> FieldError.REQUIRED
+            trimmed.length !in NICKNAME_MIN_LENGTH..NICKNAME_MAX_LENGTH -> FieldError.NICKNAME_LENGTH
+            !NICKNAME_REGEX.matches(trimmed) -> FieldError.NICKNAME_CHARACTERS
+            else -> null
+        }
+    }
 
     fun validateConfirmation(password: String, confirmation: String): FieldError? = when {
         confirmation.isEmpty() -> FieldError.REQUIRED
