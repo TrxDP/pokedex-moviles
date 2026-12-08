@@ -21,6 +21,11 @@ data class PokemonPageDto(
 )
 
 @Serializable
+data class PokemonTypesDto(
+    val types: List<String> = emptyList(),
+)
+
+@Serializable
 data class PokemonSearchDto(
     val query: String = "",
     val results: List<PokemonSummaryDto> = emptyList(),

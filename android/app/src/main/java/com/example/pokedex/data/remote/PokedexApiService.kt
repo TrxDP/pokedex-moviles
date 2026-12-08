@@ -5,6 +5,7 @@ import com.example.pokedex.data.remote.dto.FavoriteDto
 import com.example.pokedex.data.remote.dto.PokemonDetailDto
 import com.example.pokedex.data.remote.dto.PokemonPageDto
 import com.example.pokedex.data.remote.dto.PokemonSearchDto
+import com.example.pokedex.data.remote.dto.PokemonTypesDto
 import com.example.pokedex.data.remote.dto.UpdateFavoriteRequest
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -21,11 +22,17 @@ import retrofit2.http.Query
  */
 interface PokedexApiService {
 
+    /** [type] y [generation] son filtros opcionales: Retrofit omite los parámetros nulos. */
     @GET("api/v1/pokemon")
     suspend fun getPokemonPage(
         @Query("limit") limit: Int,
         @Query("offset") offset: Int,
+        @Query("type") type: String?,
+        @Query("generation") generation: Int?,
     ): PokemonPageDto
+
+    @GET("api/v1/pokemon/types")
+    suspend fun getPokemonTypes(): PokemonTypesDto
 
     @GET("api/v1/pokemon/{id}")
     suspend fun getPokemon(@Path("id") id: Int): PokemonDetailDto
