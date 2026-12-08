@@ -29,6 +29,13 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun signUp(email: String, password: String): AppResult<Unit> =
         runFirebase { dataSource.signUp(email.trim(), password) }
 
+    override suspend fun sendPasswordReset(email: String): AppResult<Unit> =
+        when (val result = runFirebase { dataSource.sendPasswordReset(email.trim()) }) {
+            // Un correo no registrado se trata como éxito: no se revela qué cuentas existen.
+            is AppResult.Failure -> if (result.error == AppError.AuthError.InvalidCredentials) AppResult.Success(Unit) else result
+            is AppResult.Success -> result
+        }
+
     override fun signOut() = dataSource.signOut()
 
     /** Traduce excepciones concretas de Firebase a [AppError.AuthError] (tabla C.6 del plan). */
