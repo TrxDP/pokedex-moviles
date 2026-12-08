@@ -1,5 +1,7 @@
 # Pokédex Móvil — Proyecto de Desarrollo de Aplicaciones Móviles
 
+[![CI](https://github.com/TrxDP/pokedex-moviles/actions/workflows/ci.yml/badge.svg)](https://github.com/TrxDP/pokedex-moviles/actions/workflows/ci.yml)
+
 Aplicación Android nativa (Kotlin + Jetpack Compose) con backend propio (Kotlin + Spring Boot + PostgreSQL)
 que consume **PokéAPI**, autentica con **Firebase** y permite guardar Pokémon favoritos y simular combates.
 
@@ -125,6 +127,8 @@ Tomadas en el emulador (Android 16, API 36) con la cuenta demo `ash@pokedex.test
 > Los archivos de Firebase **no** se suben al repositorio (están en `.gitignore`).
 
 ## Pruebas
+
+Cada pull request ejecuta automáticamente la integración continua (`.github/workflows/ci.yml`): compila el backend y la app, corre las pruebas unitarias, la prueba de integración del backend contra un PostgreSQL real y publica el APK de depuración como artefacto descargable.
 
 ```powershell
 cd backend;  .\gradlew.bat test               # backend: unitarias (+ integración con POKEDEX_IT=true)
