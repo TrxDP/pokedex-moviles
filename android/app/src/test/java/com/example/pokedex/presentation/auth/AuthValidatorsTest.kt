@@ -30,6 +30,16 @@ class AuthValidatorsTest {
     }
 
     @Test
+    fun `nickname validation`() {
+        assertEquals(FieldError.REQUIRED, AuthValidators.validateNickname("   "))
+        assertEquals(FieldError.NICKNAME_LENGTH, AuthValidators.validateNickname("Al"))
+        assertEquals(FieldError.NICKNAME_LENGTH, AuthValidators.validateNickname("a".repeat(21)))
+        assertEquals(FieldError.NICKNAME_CHARACTERS, AuthValidators.validateNickname("Ash<script>"))
+        assertNull(AuthValidators.validateNickname("Ash Ketchum"))
+        assertNull(AuthValidators.validateNickname("  Pikachú_99  "))
+    }
+
+    @Test
     fun `confirmation must match`() {
         assertEquals(FieldError.REQUIRED, AuthValidators.validateConfirmation("secret1", ""))
         assertEquals(FieldError.PASSWORDS_DONT_MATCH, AuthValidators.validateConfirmation("secret1", "secret2"))

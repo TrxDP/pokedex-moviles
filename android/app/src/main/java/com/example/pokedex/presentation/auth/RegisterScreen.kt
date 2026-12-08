@@ -53,6 +53,12 @@ fun RegisterScreen(
                 title = stringResource(R.string.register_title),
                 subtitle = stringResource(R.string.register_subtitle),
             )
+            NicknameField(
+                value = state.nickname,
+                onValueChange = viewModel::onNicknameChange,
+                error = state.nicknameError,
+                enabled = !state.isLoading,
+            )
             EmailField(
                 value = state.email,
                 onValueChange = viewModel::onEmailChange,

@@ -12,7 +12,10 @@ interface AuthRepository {
     val currentUser: AuthUser?
 
     suspend fun signIn(email: String, password: String): AppResult<Unit>
-    suspend fun signUp(email: String, password: String): AppResult<Unit>
+    suspend fun signUp(email: String, password: String, nickname: String): AppResult<Unit>
+
+    /** Cambia el nick que se muestra en la app. */
+    suspend fun updateNickname(nickname: String): AppResult<Unit>
 
     /** Pide a Firebase enviar el enlace para restablecer la contraseña. */
     suspend fun sendPasswordReset(email: String): AppResult<Unit>

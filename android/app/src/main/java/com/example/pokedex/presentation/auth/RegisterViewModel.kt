@@ -14,6 +14,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class RegisterUiState(
+    val nickname: String = "",
+    val nicknameError: FieldError? = null,
     val email: String = "",
     val password: String = "",
     val confirmation: String = "",
@@ -32,6 +34,9 @@ class RegisterViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
 
+    fun onNicknameChange(value: String) =
+        _uiState.update { it.copy(nickname = value.take(AuthValidators.NICKNAME_MAX_LENGTH), nicknameError = null, error = null) }
+
     fun onEmailChange(value: String) =
         _uiState.update { it.copy(email = value, emailError = null, error = null) }
 
@@ -45,19 +50,25 @@ class RegisterViewModel @Inject constructor(
         val state = _uiState.value
         if (state.isLoading) return
 
+        val nicknameError = AuthValidators.validateNickname(state.nickname)
         val emailError = AuthValidators.validateEmail(state.email)
         val passwordError = AuthValidators.validateNewPassword(state.password)
         val confirmationError = AuthValidators.validateConfirmation(state.password, state.confirmation)
-        if (emailError != null || passwordError != null || confirmationError != null) {
+        if (nicknameError != null || emailError != null || passwordError != null || confirmationError != null) {
             _uiState.update {
-                it.copy(emailError = emailError, passwordError = passwordError, confirmationError = confirmationError)
+                it.copy(
+                    nicknameError = nicknameError,
+                    emailError = emailError,
+                    passwordError = passwordError,
+                    confirmationError = confirmationError,
+                )
             }
             return
         }
 
         _uiState.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
-            when (val result = authRepository.signUp(state.email, state.password)) {
+            when (val result = authRepository.signUp(state.email, state.password, state.nickname)) {
                 is AppResult.Success -> _uiState.update { it.copy(isLoading = false) }
                 is AppResult.Failure -> _uiState.update { it.copy(isLoading = false, error = result.error) }
             }
