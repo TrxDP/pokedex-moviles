@@ -6,6 +6,7 @@ import com.example.pokedex.pokemon.ExternalServiceTimeoutException
 import com.example.pokedex.pokemon.PokemonNotFoundException
 import com.example.pokedex.pokemon.client.dto.PokeApiPage
 import com.example.pokedex.pokemon.client.dto.PokeApiPokemon
+import com.example.pokedex.pokemon.client.dto.PokeApiType
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.cache.annotation.Cacheable
@@ -54,6 +55,30 @@ class PokeApiClient(
             .body<PokeApiPokemon>()
     }
 
+    /** Lista de tipos (incluye tipos especiales como "unknown" o "shadow"; el servicio los filtra). */
+    @Cacheable(cacheNames = [CacheConfig.POKEMON_TYPES])
+    fun fetchTypes(): PokeApiPage = call("types") {
+        restClient.get()
+            .uri("/type?limit={limit}", TYPES_LIMIT)
+            .retrieve()
+            .onStatus(HttpStatusCode::isError) { _, response ->
+                throw ExternalServiceException("PokeAPI responded with status ${response.statusCode.value()}.")
+            }
+            .body<PokeApiPage>()
+    }
+
+    /** Todos los Pokémon de un tipo. */
+    @Cacheable(cacheNames = [CacheConfig.POKEMON_TYPE], key = "#name")
+    fun fetchType(name: String): PokeApiType = call("type $name") {
+        restClient.get()
+            .uri("/type/{name}", name)
+            .retrieve()
+            .onStatus(HttpStatusCode::isError) { _, response ->
+                throw ExternalServiceException("PokeAPI responded with status ${response.statusCode.value()}.")
+            }
+            .body<PokeApiType>()
+    }
+
     /** Lista completa de nombres (≈1.350 entradas), usada por la búsqueda. Se cachea una sola vez. */
     @Cacheable(cacheNames = [CacheConfig.POKEMON_NAMES])
     fun fetchAllNames(): PokeApiPage = fetchPageUncached(ALL_POKEMON_LIMIT, 0)
@@ -91,5 +116,6 @@ class PokeApiClient(
 
     private companion object {
         const val ALL_POKEMON_LIMIT = 100_000
+        const val TYPES_LIMIT = 100
     }
 }

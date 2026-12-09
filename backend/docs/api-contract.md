@@ -68,6 +68,10 @@
 |---|---|---|---|
 | `limit` | int | 20 | 1–100 |
 | `offset` | int | 0 | ≥ 0 |
+| `type` | string | — | Opcional. Uno de los 18 tipos de `GET /pokemon/types` (`fire`, `water`…). Otro valor → 400 `INVALID_PARAMETER` |
+| `generation` | int | — | Opcional. 1–9 (rangos de la Pokédex Nacional: Gen 1 = 1–151 … Gen 9 = 906–1025) |
+
+Con `type` y/o `generation` la lista se filtra, se ordena por número, se excluyen las formas especiales (ids > 1025) y `count` pasa a ser el total **filtrado**.
 
 **200 OK**
 ```json
@@ -82,6 +86,12 @@
 }
 ```
 `count` = total en PokéAPI. `hasMore` = existe página siguiente. Si `offset ≥ count` → 200 con `results: []`.
+
+### `GET /api/v1/pokemon/types`
+Los 18 tipos jugables, en el orden de PokéAPI. **200 OK**
+```json
+{ "types": ["normal", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel", "fire", "water", "grass", "electric", "psychic", "ice", "dragon", "dark", "fairy"] }
+```
 
 ### `GET /api/v1/pokemon/{id}`
 `id`: entero ≥ 1. **200 OK**

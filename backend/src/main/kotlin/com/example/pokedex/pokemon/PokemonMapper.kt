@@ -31,10 +31,14 @@ class PokemonMapper {
             artworkUrl = pokemon.sprites?.other?.get("official-artwork")?.frontDefault,
         )
 
+    /** Extrae el id numérico de una URL de tipo como `https://pokeapi.co/api/v2/type/10/`. */
+    fun extractTypeId(url: String): Int? = TYPE_ID_REGEX.find(url)?.groupValues?.get(1)?.toIntOrNull()
+
     /** Extrae el id numérico de una URL como `https://pokeapi.co/api/v2/pokemon/25/`. */
     fun extractId(url: String): Int? = ID_REGEX.find(url)?.groupValues?.get(1)?.toIntOrNull()
 
     private companion object {
         val ID_REGEX = Regex("/pokemon/(\\d+)/?$")
+        val TYPE_ID_REGEX = Regex("/type/(\\d+)/?$")
     }
 }

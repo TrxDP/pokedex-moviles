@@ -15,5 +15,7 @@ class CacheConfig {
         const val POKEMON_PAGE = "pokemon-page"
         const val POKEMON_DETAIL = "pokemon-detail"
         const val POKEMON_NAMES = "pokemon-names"
+        const val POKEMON_TYPES = "pokemon-types"
+        const val POKEMON_TYPE = "pokemon-type"
     }
 }

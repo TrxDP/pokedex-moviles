@@ -31,6 +31,18 @@ data class PokeApiPokemon(
     val sprites: PokeApiSprites? = null,
 )
 
+/** Respuesta de GET /type/{name}: todos los Pokémon de ese tipo. */
+data class PokeApiType(
+    val id: Int,
+    val name: String,
+    val pokemon: List<PokeApiTypePokemon> = emptyList(),
+)
+
+data class PokeApiTypePokemon(
+    val slot: Int,
+    val pokemon: PokeApiNamedResource,
+)
+
 data class PokeApiTypeSlot(
     val slot: Int,
     val type: PokeApiNamedResource,

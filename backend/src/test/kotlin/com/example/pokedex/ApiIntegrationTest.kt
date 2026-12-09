@@ -126,6 +126,32 @@ class ApiIntegrationTest {
         mockMvc.get("/api/v1/pokemon/search?name=a") { header("Authorization", "Bearer token-a") }.andExpect {
             status { isBadRequest() }
         }
+        // Filtros por tipo y generación
+        mockMvc.get("/api/v1/pokemon/types") { header("Authorization", "Bearer token-a") }.andExpect {
+            status { isOk() }
+            jsonPath("$.types.length()") { value(18) }
+        }
+        mockMvc.get("/api/v1/pokemon?type=fire&limit=3") { header("Authorization", "Bearer token-a") }.andExpect {
+            status { isOk() }
+            jsonPath("$.results[0].name") { value("charmander") }
+            jsonPath("$.hasMore") { value(true) }
+        }
+        mockMvc.get("/api/v1/pokemon?generation=2&limit=1") { header("Authorization", "Bearer token-a") }.andExpect {
+            status { isOk() }
+            jsonPath("$.results[0].name") { value("chikorita") }
+            jsonPath("$.count") { value(100) }
+        }
+        mockMvc.get("/api/v1/pokemon?type=fire&generation=1") { header("Authorization", "Bearer token-a") }.andExpect {
+            status { isOk() }
+            jsonPath("$.count") { value(12) }
+        }
+        mockMvc.get("/api/v1/pokemon?type=dinosaurio") { header("Authorization", "Bearer token-a") }.andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("INVALID_PARAMETER") }
+        }
+        mockMvc.get("/api/v1/pokemon?generation=10") { header("Authorization", "Bearer token-a") }.andExpect {
+            status { isBadRequest() }
+        }
         mockMvc.get("/api/v1/nope") { header("Authorization", "Bearer token-a") }.andExpect {
             status { isNotFound() }
             jsonPath("$.code") { value("RESOURCE_NOT_FOUND") }

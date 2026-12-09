@@ -16,6 +16,11 @@ data class PokemonPageResponse(
     val results: List<PokemonSummaryResponse>,
 )
 
+/** Respuesta de GET /api/v1/pokemon/types: los 18 tipos jugables, en el orden de PokéAPI. */
+data class PokemonTypesResponse(
+    val types: List<String>,
+)
+
 /** Respuesta de GET /api/v1/pokemon/search. */
 data class PokemonSearchResponse(
     val query: String,
