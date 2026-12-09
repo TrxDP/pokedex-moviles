@@ -1,5 +1,7 @@
 package com.example.pokedex.di
 
+import com.example.pokedex.data.auth.CurrentUserProvider
+import com.example.pokedex.data.auth.FirebaseAuthDataSource
 import com.google.firebase.auth.FirebaseAuth
 import dagger.Module
 import dagger.Provides
@@ -15,4 +17,7 @@ object FirebaseModule {
     @Provides
     @Singleton
     fun provideFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
+
+    @Provides
+    fun provideCurrentUserProvider(dataSource: FirebaseAuthDataSource): CurrentUserProvider = dataSource
 }

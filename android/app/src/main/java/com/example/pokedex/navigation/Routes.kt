@@ -23,6 +23,9 @@ object Routes {
     data object Battle
 
     @Serializable
+    data object BattleHistory
+
+    @Serializable
     data object Favorites
 
     @Serializable

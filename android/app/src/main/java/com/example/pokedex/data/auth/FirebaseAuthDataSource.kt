@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -24,7 +25,13 @@ import javax.inject.Singleton
 @Singleton
 class FirebaseAuthDataSource @Inject constructor(
     private val firebaseAuth: FirebaseAuth,
-) {
+) : CurrentUserProvider {
+
+    override val currentUid: String?
+        get() = firebaseAuth.currentUser?.uid
+
+    override val uidChanges: Flow<String?>
+        get() = authState.map { (it as? AuthState.Authenticated)?.user?.uid }.distinctUntilChanged()
 
     val authState: Flow<AuthState> = callbackFlow {
         val listener = FirebaseAuth.AuthStateListener { auth ->

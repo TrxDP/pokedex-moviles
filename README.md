@@ -47,6 +47,10 @@ flowchart LR
 4. **Favoritos** por usuario (persistidos en PostgreSQL): añadir, listar, editar apodo/notas y eliminar.
 5. **Combate por turnos** (*Pokémon Stadium Lite*): dos Pokémon cargados por nombre/número o al azar.
 6. Manejo uniforme de errores (sin conexión, servidor caído, sesión expirada) con opción de reintentar.
+7. **Almacenamiento local en el dispositivo:**
+   - **Historial de combates** con estadísticas (Room / SQLite).
+   - **Favoritos sin conexión:** copia local que se muestra si el servidor no responde (Room).
+   - **Búsquedas recientes** por usuario (DataStore).
 
 ## Capturas de pantalla
 
@@ -60,9 +64,13 @@ Tomadas en el emulador (Android 16, API 36) con la cuenta demo `ash@pokedex.test
 |:---:|:---:|:---:|
 | <img src="docs/capturas/04-detalle.png" width="200" alt="Detalle de Charizard"> | <img src="docs/capturas/05-favoritos.png" width="200" alt="Favoritos"> | <img src="docs/capturas/08-perfil.png" width="200" alt="Perfil"> |
 
-| Combate en curso | Combate terminado |
+| Combate en curso | Combate terminado | Historial (Room) |
+|:---:|:---:|:---:|
+| <img src="docs/capturas/06-combate.png" width="200" alt="Combate en curso"> | <img src="docs/capturas/07-combate-ganador.png" width="200" alt="Combate terminado"> | <img src="docs/capturas/10-historial-combates.png" width="200" alt="Historial de combates"> |
+
+| Búsquedas recientes (DataStore) | Favoritos sin conexión (Room) |
 |:---:|:---:|
-| <img src="docs/capturas/06-combate.png" width="200" alt="Combate en curso"> | <img src="docs/capturas/07-combate-ganador.png" width="200" alt="Combate terminado"> |
+| <img src="docs/capturas/09-busquedas-recientes.png" width="200" alt="Búsquedas recientes"> | <img src="docs/capturas/11-favoritos-sin-conexion.png" width="200" alt="Favoritos sin conexión"> |
 
 ## Lo que aplicamos de lo visto en clase
 
@@ -118,13 +126,14 @@ Tomadas en el emulador (Android 16, API 36) con la cuenta demo `ash@pokedex.test
 
 ```powershell
 cd backend;  .\gradlew.bat test               # backend: unitarias (+ integración con POKEDEX_IT=true)
-cd android;  .\gradlew.bat testDebugUnitTest  # app: validadores, errores, combate, formatos
+cd android;  .\gradlew.bat testDebugUnitTest         # app: validadores, errores, combate, almacenamiento local
+cd android;  .\gradlew.bat connectedDebugAndroidTest # app: base de datos Room real (emulador encendido)
 ```
 
 ## Tecnologías
 
 | Capa | Tecnologías |
 |---|---|
-| App | Kotlin 2.2, Jetpack Compose (Material 3), Navigation Compose, Hilt (KSP), Retrofit 3 + OkHttp, kotlinx.serialization, Coroutines/Flow, Coil 3, Firebase Auth |
+| App | Kotlin 2.2, Jetpack Compose (Material 3), Navigation Compose, Hilt (KSP), Retrofit 3 + OkHttp, kotlinx.serialization, Coroutines/Flow, Coil 3, Firebase Auth, Room, DataStore |
 | Backend | Kotlin 2.2, Spring Boot 3.5 (Web, Security, Data JPA, Validation, Cache, Actuator), Firebase Admin SDK, PostgreSQL 17, Flyway, Docker Compose |
-| Pruebas | JUnit 4/5, Mockito-Kotlin, Spring MockMvc, kotlinx-coroutines-test |
+| Pruebas | JUnit 4/5, Mockito-Kotlin, Spring MockMvc, kotlinx-coroutines-test, AndroidX Test (instrumentadas) |

@@ -35,6 +35,8 @@ android {
         versionName = "1.0.0"
 
         buildConfigField("String", "BACKEND_BASE_URL", "\"$backendBaseUrl\"")
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -56,6 +58,11 @@ android {
         compose = true
         buildConfig = true
     }
+}
+
+// Room exporta el esquema de la base de datos local para versionarlo junto al código.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 kotlin {
@@ -100,6 +107,12 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
 
+    // Almacenamiento local: Room (historial de combates, favoritos sin conexión) y DataStore (búsquedas recientes)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+    implementation(libs.androidx.datastore.preferences)
+
     // Imágenes
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
@@ -107,4 +120,9 @@ dependencies {
     // Pruebas unitarias (JVM)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+
+    // Pruebas instrumentadas (emulador/dispositivo)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
 }

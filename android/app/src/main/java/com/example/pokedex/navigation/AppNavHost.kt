@@ -13,6 +13,7 @@ import com.example.pokedex.model.AuthState
 import com.example.pokedex.presentation.auth.LoginScreen
 import com.example.pokedex.presentation.auth.RegisterScreen
 import com.example.pokedex.presentation.battle.BattleScreen
+import com.example.pokedex.presentation.battle.history.BattleHistoryScreen
 import com.example.pokedex.presentation.favorites.FavoritesScreen
 import com.example.pokedex.presentation.pokemon.detail.PokemonDetailScreen
 import com.example.pokedex.presentation.pokemon.list.PokemonListScreen
@@ -80,7 +81,13 @@ fun AppNavHost(
             )
         }
 
-        composable<Routes.Battle> { BattleScreen() }
+        composable<Routes.Battle> {
+            BattleScreen(onOpenHistory = { navController.navigate(Routes.BattleHistory) })
+        }
+
+        composable<Routes.BattleHistory> {
+            BattleHistoryScreen(onBack = { navController.popBackStack() })
+        }
 
         composable<Routes.Favorites> {
             FavoritesScreen(

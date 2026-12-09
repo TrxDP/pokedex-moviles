@@ -2,7 +2,8 @@
 
 Cliente móvil nativo. Permite registrarse e iniciar sesión con **Firebase Authentication**, explorar la
 Pokédex con scroll infinito y búsqueda, ver el detalle de cada Pokémon, gestionar **favoritos**
-(guardados en el backend) y jugar un **combate por turnos** entre dos Pokémon.
+(guardados en el backend, con copia local para verlos sin conexión), jugar un **combate por turnos** entre dos
+Pokémon y consultar su **historial de combates**, que se guarda en el dispositivo.
 
 ## 1. Pantallas
 
@@ -13,7 +14,8 @@ Pokédex con scroll infinito y búsqueda, ver el detalle de cada Pokémon, gesti
 | Pokédex | Grilla con carga incremental, búsqueda por nombre | `GET /pokemon`, `GET /pokemon/search` |
 | Detalle | Imagen, número, tipos, altura/peso, habilidades, estadísticas, ❤ favorito | `GET /pokemon/{id}`, `GET/POST/DELETE /me/favorites/{id}` |
 | Combate | *Pokémon Stadium Lite*: carga 2 Pokémon (nombre/número o aleatorio) y combate por turnos con registro | `GET /pokemon/search`, `GET /pokemon/{id}` |
-| Favoritos | Lista, editar apodo/notas, eliminar con confirmación | `GET/PATCH/DELETE /me/favorites` |
+| Historial de combates | Combates jugados guardados en el dispositivo, con total y Pokémon con más victorias; se puede borrar | — (Room local) |
+| Favoritos | Lista, editar apodo/notas, eliminar con confirmación; sin conexión muestra la copia local | `GET/PATCH/DELETE /me/favorites` |
 | Perfil | Correo, UID, servidor, equipo, cerrar sesión | — |
 
 ## 2. Arquitectura
@@ -25,9 +27,20 @@ flowchart LR
     VM --> R["Repository (interfaz)"]
     R --> API["PokedexApiService<br/>Retrofit + OkHttp"]
     R --> FB["FirebaseAuthDataSource"]
+    R --> DB["Room (pokedex.db)<br/>+ DataStore"]
     API -- "Authorization: Bearer token" --> BE[("Backend Spring Boot")]
     FB --> FA[("Firebase Auth")]
 ```
+
+### Almacenamiento local
+
+| Qué se guarda | Dónde | Detalle |
+|---|---|---|
+| Historial de combates | Room, tabla `battle_history` | Se guarda al terminar cada combate. Separado por usuario (UID de Firebase). La lista se actualiza sola porque el DAO devuelve un `Flow`. |
+| Copia de favoritos | Room, tabla `cached_favorite` | Se actualiza con cada respuesta correcta del backend. Si no hay conexión, se muestra con un aviso y la edición queda deshabilitada. |
+| Búsquedas recientes | DataStore (`pokedex_prefs`) | Las últimas 5, sin duplicados, por usuario. Se muestran como chips en la Pokédex. |
+
+El esquema de la base de datos se exporta a `app/schemas/` para versionarlo junto al código.
 
 - **MVVM + UDF**: cada pantalla observa un único `UiState` inmutable (`StateFlow`) y envía eventos al ViewModel.
   Los mensajes de un solo uso (Snackbars) viajan por un `Channel` (`UiEvent`).
@@ -93,10 +106,11 @@ Desde consola:
 ```powershell
 cd android
 .\gradlew.bat assembleDebug        # APK en app/build/outputs/apk/debug/app-debug.apk
-.\gradlew.bat testDebugUnitTest    # pruebas unitarias
+.\gradlew.bat testDebugUnitTest            # pruebas unitarias (JVM)
+.\gradlew.bat connectedDebugAndroidTest    # pruebas instrumentadas (requiere emulador o dispositivo)
 ```
 
-## 5. Pruebas unitarias
+## 5. Pruebas
 
 | Clase | Qué valida |
 |---|---|
@@ -104,6 +118,10 @@ cd android
 | `SafeCallTest` | Mapeo HTTP → `AppError`, lectura del `code` del backend, red, cancelación |
 | `BattleTest` | Orden por velocidad, sorteo en empate, alternancia de turnos, efectividad, PS nunca negativos, ganador |
 | `FormattersTest` | `#025`, `mr-mime → Mr Mime`, texto → slug |
+| `FavoritesRepositoryImplTest` | Copia local de favoritos: se guarda con red, se usa sin red, se mantiene al añadir/quitar y se separa por usuario |
+| `RecentSearchesTest` | Búsquedas recientes: orden, sin duplicados, máximo 5 |
+| `BattleStatsTest` | Total de combates y Pokémon con más victorias |
+| `PokedexDatabaseTest` *(instrumentada)* | DAOs de Room sobre SQLite real: filtro por usuario, orden, borrado y reemplazo de la copia local |
 
 ## 6. Decisiones y desviaciones respecto al plan
 
@@ -114,3 +132,4 @@ cd android
 | 3 | Plugin `google-services` aplicado solo si existe el JSON | El proyecto compila en cualquier equipo; sin JSON se muestra una guía. |
 | 4 | `logging-interceptor` como `implementation`, activado solo con `BuildConfig.DEBUG` y con el header `Authorization` redactado | Evita duplicar `NetworkModule` por variante. |
 | 5 | Icono de candado para mostrar/ocultar contraseña | `material-icons-core` no incluye "Visibility" (no se añade `icons-extended`). |
+| 6 | Se añadieron **Room y DataStore**, que el plan original excluía | El enunciado del curso exige que la app guarde datos localmente. El backend sigue siendo la fuente de verdad de los favoritos; Room solo guarda una copia para el modo sin conexión. |

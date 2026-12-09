@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,6 +13,8 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -25,6 +28,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -59,6 +63,7 @@ fun PokemonListScreen(
     viewModel: PokemonListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val recentSearches by viewModel.recentSearches.collectAsStateWithLifecycle()
     val browseGridState = rememberLazyGridState()
     val searchGridState = rememberLazyGridState()
     val focusManager = LocalFocusManager.current
@@ -111,12 +116,51 @@ fun PokemonListScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             )
 
+            if (state.mode == ListMode.BROWSE && state.query.isEmpty() && recentSearches.isNotEmpty()) {
+                RecentSearchesRow(
+                    searches = recentSearches,
+                    onSearch = { query ->
+                        viewModel.searchRecent(query)
+                        focusManager.clearFocus()
+                    },
+                    onClear = viewModel::clearRecentSearches,
+                )
+            }
+
             Box(modifier = Modifier.weight(1f)) {
                 when (state.mode) {
                     ListMode.BROWSE -> BrowseContent(state, browseGridState, onPokemonClick, viewModel)
                     ListMode.SEARCH -> SearchContent(state, searchGridState, onPokemonClick, viewModel)
                 }
             }
+        }
+    }
+}
+
+/** Chips con las últimas búsquedas (guardadas en el dispositivo con DataStore). */
+@Composable
+private fun RecentSearchesRow(
+    searches: List<String>,
+    onSearch: (String) -> Unit,
+    onClear: () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp)) {
+        Text(
+            text = stringResource(R.string.recent_searches),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(horizontal = 8.dp),
+            modifier = Modifier.weight(1f),
+        ) {
+            items(searches) { query ->
+                SuggestionChip(onClick = { onSearch(query) }, label = { Text(query) })
+            }
+        }
+        IconButton(onClick = onClear) {
+            Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.recent_searches_clear))
         }
     }
 }

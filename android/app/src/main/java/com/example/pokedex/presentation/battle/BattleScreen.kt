@@ -18,7 +18,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -57,11 +61,23 @@ import com.example.pokedex.presentation.common.toMessageRes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BattleScreen(viewModel: BattleViewModel = hiltViewModel()) {
+fun BattleScreen(
+    onOpenHistory: () -> Unit,
+    viewModel: BattleViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.battle_title)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.battle_title)) },
+                actions = {
+                    IconButton(onClick = onOpenHistory) {
+                        Icon(Icons.AutoMirrored.Filled.List, contentDescription = stringResource(R.string.battle_history_open))
+                    }
+                },
+            )
+        },
     ) { padding ->
         Column(
             modifier = Modifier
