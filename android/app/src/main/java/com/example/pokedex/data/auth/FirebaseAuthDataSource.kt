@@ -61,6 +61,15 @@ class FirebaseAuthDataSource @Inject constructor(
         firebaseAuth.createUserWithEmailAndPassword(email, password).await()
     }
 
+    /**
+     * Envía el correo de restablecimiento de contraseña de Firebase (en español).
+     * Por seguridad, Firebase puede no indicar si el correo existe (protección contra enumeración).
+     */
+    suspend fun sendPasswordReset(email: String) {
+        firebaseAuth.setLanguageCode("es")
+        firebaseAuth.sendPasswordResetEmail(email).await()
+    }
+
     fun signOut() {
         firebaseAuth.signOut()
     }

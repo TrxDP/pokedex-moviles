@@ -1,0 +1,94 @@
+# Integración continua: en cada pull request y en cada push a main se compila
+# el backend y la app y se ejecutan sus pruebas automáticas.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (compilación + pruebas)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    # PostgreSQL real para la prueba de integración de extremo a extremo (ApiIntegrationTest).
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: pokedex
+          POSTGRES_USER: pokedex
+          POSTGRES_PASSWORD: pokedex
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pokedex -d pokedex"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Compilar y ejecutar pruebas (unitarias + integración)
+        run: ./gradlew build --no-daemon
+        env:
+          POKEDEX_IT: 'true'
+
+      - name: Publicar reportes de pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-reports
+          path: backend/build/reports/tests/
+          if-no-files-found: ignore
+
+  android:
+    name: App Android (compilación + pruebas unitarias)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Sin google-services.json el proyecto compila igual (el plugin de Firebase se aplica solo si existe).
+      - name: Compilar APK debug y ejecutar pruebas unitarias
+        run: ./gradlew assembleDebug testDebugUnitTest --no-daemon
+
+      - name: Publicar reportes de pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-test-reports
+          path: android/app/build/reports/tests/
+          if-no-files-found: ignore
+
+      - name: Publicar APK debug
+        uses: actions/upload-artifact@v4
+        with:
+          name: pokedex-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

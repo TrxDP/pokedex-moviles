@@ -13,5 +13,8 @@ interface AuthRepository {
 
     suspend fun signIn(email: String, password: String): AppResult<Unit>
     suspend fun signUp(email: String, password: String): AppResult<Unit>
+
+    /** Pide a Firebase enviar el enlace para restablecer la contraseña. */
+    suspend fun sendPasswordReset(email: String): AppResult<Unit>
     fun signOut()
 }

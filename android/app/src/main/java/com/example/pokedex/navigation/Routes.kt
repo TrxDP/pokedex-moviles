@@ -13,6 +13,10 @@ object Routes {
     @Serializable
     data object Register
 
+    /** [email] llega precargado desde el formulario de inicio de sesión. */
+    @Serializable
+    data class ForgotPassword(val email: String = "")
+
     @Serializable
     data object PokemonList
 

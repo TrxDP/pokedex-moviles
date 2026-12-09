@@ -32,6 +32,7 @@ import com.example.pokedex.presentation.common.toMessageRes
 @Composable
 fun LoginScreen(
     onNavigateToRegister: () -> Unit,
+    onNavigateToForgotPassword: (email: String) -> Unit,
     viewModel: LoginViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -88,6 +89,9 @@ fun LoginScreen(
                 } else {
                     Text(stringResource(R.string.login_button))
                 }
+            }
+            TextButton(onClick = { onNavigateToForgotPassword(state.email.trim()) }, enabled = !state.isLoading) {
+                Text(stringResource(R.string.forgot_password_link))
             }
             TextButton(onClick = onNavigateToRegister, enabled = !state.isLoading) {
                 Text(stringResource(R.string.go_to_register))

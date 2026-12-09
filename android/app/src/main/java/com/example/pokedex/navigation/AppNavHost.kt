@@ -10,6 +10,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.pokedex.model.AuthState
+import com.example.pokedex.presentation.auth.ForgotPasswordScreen
 import com.example.pokedex.presentation.auth.LoginScreen
 import com.example.pokedex.presentation.auth.RegisterScreen
 import com.example.pokedex.presentation.battle.BattleScreen
@@ -59,7 +60,14 @@ fun AppNavHost(
         composable<Routes.Splash> { SplashScreen() }
 
         composable<Routes.Login> {
-            LoginScreen(onNavigateToRegister = { navController.navigate(Routes.Register) })
+            LoginScreen(
+                onNavigateToRegister = { navController.navigate(Routes.Register) },
+                onNavigateToForgotPassword = { email -> navController.navigate(Routes.ForgotPassword(email)) },
+            )
+        }
+
+        composable<Routes.ForgotPassword> {
+            ForgotPasswordScreen(onBack = { navController.popBackStack() })
         }
 
         composable<Routes.Register> {
@@ -101,7 +109,7 @@ fun AppNavHost(
 }
 
 private fun NavDestination.isAuthScreen(): Boolean =
-    hasRoute(Routes.Login::class) || hasRoute(Routes.Register::class)
+    hasRoute(Routes.Login::class) || hasRoute(Routes.Register::class) || hasRoute(Routes.ForgotPassword::class)
 
 private fun NavDestination.isPublic(): Boolean =
     hasRoute(Routes.Splash::class) || isAuthScreen()

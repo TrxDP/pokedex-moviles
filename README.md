@@ -1,5 +1,7 @@
 # Pokédex Móvil — Proyecto de Desarrollo de Aplicaciones Móviles
 
+[![CI](https://github.com/TrxDP/pokedex-moviles/actions/workflows/ci.yml/badge.svg)](https://github.com/TrxDP/pokedex-moviles/actions/workflows/ci.yml)
+
 Aplicación Android nativa (Kotlin + Jetpack Compose) con backend propio (Kotlin + Spring Boot + PostgreSQL)
 que consume **PokéAPI**, autentica con **Firebase** y permite guardar Pokémon favoritos y simular combates.
 
@@ -36,7 +38,9 @@ flowchart LR
 | [`android/`](android/README.md) | App móvil: MVVM, Hilt, Retrofit, Navigation Compose, Coil, Firebase Auth |
 | [`backend/`](backend/README.md) | API REST: monolito modular, Spring Security, JPA + Flyway, Docker Compose |
 | [`backend/docs/api-contract.md`](backend/docs/api-contract.md) | Contrato de integración entre ambos |
-| [`docs/SRS_Pokedex_Movil.docx`](docs/SRS_Pokedex_Movil.docx) | Especificación de Requisitos de Software (SRS, ISO/IEC/IEEE 29148) — también en [PDF](docs/SRS_Pokedex_Movil.pdf) |
+| [`docs/SRS_Pokedex_Movil.docx`](docs/SRS_Pokedex_Movil.docx) | Especificación de Requisitos de Software según **IEEE 830** (v1.1), también en [PDF](docs/SRS_Pokedex_Movil.pdf) |
+| [`docs/diseno/guia-figma.md`](docs/diseno/guia-figma.md) | Guía de estilo y pasos para los diseños en Figma |
+| [`docs/gestion/trello.md`](docs/gestion/trello.md) | Tablero Kanban: listas, tarjetas y enlaces a commits |
 | [`docs/`](docs) | Planes de desarrollo del backend y del frontend |
 
 ## Funcionalidades
@@ -123,6 +127,8 @@ Tomadas en el emulador (Android 16, API 36) con la cuenta demo `ash@pokedex.test
 > Los archivos de Firebase **no** se suben al repositorio (están en `.gitignore`).
 
 ## Pruebas
+
+Cada pull request ejecuta automáticamente la integración continua (`.github/workflows/ci.yml`): compila el backend y la app, corre las pruebas unitarias, la prueba de integración del backend contra un PostgreSQL real y publica el APK de depuración como artefacto descargable.
 
 ```powershell
 cd backend;  .\gradlew.bat test               # backend: unitarias (+ integración con POKEDEX_IT=true)

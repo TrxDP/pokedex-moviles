@@ -48,6 +48,15 @@
     <string name="go_to_register">¿No tienes cuenta? Regístrate</string>
     <string name="go_to_login">¿Ya tienes cuenta? Inicia sesión</string>
 
+    <!-- Recuperación de contraseña -->
+    <string name="forgot_password_link">¿Olvidaste tu contraseña?</string>
+    <string name="forgot_password_title">Recuperar contraseña</string>
+    <string name="forgot_password_subtitle">Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.</string>
+    <string name="forgot_password_send">Enviar enlace</string>
+    <string name="forgot_password_sent_title">Revisa tu correo</string>
+    <string name="forgot_password_sent_message">Si existe una cuenta con %1$s, recibirás un correo con el enlace para restablecer tu contraseña. Revisa también la carpeta de spam.</string>
+    <string name="forgot_password_back_to_login">Volver a iniciar sesión</string>
+
     <!-- Navegación -->
     <string name="nav_pokedex">Pokédex</string>
     <string name="nav_battle">Combate</string>
