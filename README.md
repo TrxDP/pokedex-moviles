@@ -1,5 +1,7 @@
 # Pokédex Móvil — Proyecto de Desarrollo de Aplicaciones Móviles
 
+[![CI](https://github.com/TrxDP/pokedex-moviles/actions/workflows/ci.yml/badge.svg)](https://github.com/TrxDP/pokedex-moviles/actions/workflows/ci.yml)
+
 Aplicación Android nativa (Kotlin + Jetpack Compose) con backend propio (Kotlin + Spring Boot + PostgreSQL)
 que consume **PokéAPI**, autentica con **Firebase** y permite guardar Pokémon favoritos y simular combates.
 
@@ -36,7 +38,7 @@ flowchart LR
 | [`android/`](android/README.md) | App móvil: MVVM, Hilt, Retrofit, Navigation Compose, Coil, Firebase Auth |
 | [`backend/`](backend/README.md) | API REST: monolito modular, Spring Security, JPA + Flyway, Docker Compose |
 | [`backend/docs/api-contract.md`](backend/docs/api-contract.md) | Contrato de integración entre ambos |
-| [`docs/SRS_Pokedex_Movil.docx`](docs/SRS_Pokedex_Movil.docx) | Especificación de Requisitos de Software según **IEEE 830** (v1.1), también en [PDF](docs/SRS_Pokedex_Movil.pdf) |
+| [`docs/SRS_Pokedex_Movil.docx`](docs/SRS_Pokedex_Movil.docx) | Especificación de Requisitos de Software según **IEEE 830** (v1.2), también en [PDF](docs/SRS_Pokedex_Movil.pdf) |
 | [`docs/diseno/guia-figma.md`](docs/diseno/guia-figma.md) | Guía de estilo y pasos para los diseños en Figma |
 | [`docs/gestion/trello.md`](docs/gestion/trello.md) | Tablero Kanban: listas, tarjetas y enlaces a commits |
 | [`docs/`](docs) | Planes de desarrollo del backend y del frontend |
@@ -53,6 +55,9 @@ flowchart LR
    - **Historial de combates** con estadísticas (Room / SQLite).
    - **Favoritos sin conexión:** copia local que se muestra si el servidor no responde (Room).
    - **Búsquedas recientes** por usuario (DataStore).
+8. **Recuperación de contraseña:** enlace "¿Olvidaste tu contraseña?" que envía el correo de restablecimiento de Firebase, en español.
+9. **Filtros en la Pokédex** por **tipo** (18 tipos) y **generación** (Gen 1 Kanto … Gen 9 Paldea), combinables, con contador de resultados. El listado muestra solo la Pokédex Nacional (1–1025), sin formas Mega ni Gigamax.
+10. **Nick de la cuenta:** se elige al registrarse, se muestra en el saludo ("¡Hola, Ash Ketchum!") y en el perfil, y se puede cambiar desde Perfil.
 
 ## Capturas de pantalla
 
@@ -73,6 +78,14 @@ Tomadas en el emulador (Android 16, API 36) con la cuenta demo `ash@pokedex.test
 | Búsquedas recientes (DataStore) | Favoritos sin conexión (Room) |
 |:---:|:---:|
 | <img src="docs/capturas/09-busquedas-recientes.png" width="200" alt="Búsquedas recientes"> | <img src="docs/capturas/11-favoritos-sin-conexion.png" width="200" alt="Favoritos sin conexión"> |
+
+| Filtro por tipo | Filtro por generación | Filtros combinados |
+|:---:|:---:|:---:|
+| <img src="docs/capturas/19-filtro-tipos.png" width="200" alt="Filtro por tipo"> | <img src="docs/capturas/20-filtro-generaciones.png" width="200" alt="Filtro por generación"> | <img src="docs/capturas/21-filtros-combinados.png" width="200" alt="Fuego y Gen 1"> |
+
+| Recuperar contraseña | Correo enviado | Saludo con nick | Editar nick |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/capturas/17-recuperar-contrasena.png" width="200" alt="Recuperar contraseña"> | <img src="docs/capturas/18-correo-enviado.png" width="200" alt="Correo enviado"> | <img src="docs/capturas/22-saludo-con-nick.png" width="200" alt="Saludo con nick"> | <img src="docs/capturas/24-editar-nick.png" width="200" alt="Editar nick"> |
 
 ## Lo que aplicamos de lo visto en clase
 
@@ -125,6 +138,8 @@ Tomadas en el emulador (Android 16, API 36) con la cuenta demo `ash@pokedex.test
 > Los archivos de Firebase **no** se suben al repositorio (están en `.gitignore`).
 
 ## Pruebas
+
+Cada pull request ejecuta automáticamente la integración continua (`.github/workflows/ci.yml`): compila el backend y la app, corre las pruebas unitarias, la prueba de integración del backend contra un PostgreSQL real y publica el APK de depuración como artefacto descargable.
 
 ```powershell
 cd backend;  .\gradlew.bat test               # backend: unitarias (+ integración con POKEDEX_IT=true)

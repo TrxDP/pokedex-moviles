@@ -66,19 +66,29 @@ Capturas de pantalla y README
 
 ### Lista "En revisión"
 
+Cada tarjeta corresponde a un pull request abierto; muévela a "Hecho" cuando lo fusiones.
+
 ```
 App: Room, historial de combates (PR #1)
 App: Room, favoritos sin conexión (PR #1)
 App: DataStore, búsquedas recientes (PR #1)
 App: pruebas unitarias e instrumentadas de almacenamiento local (PR #1)
+SRS v1.1 IEEE 830, guía de Figma y guía de Trello (PR #2)
+Integración continua con GitHub Actions (PR #3)
+Recuperación de contraseña (PR #4)
+Backend: filtros por tipo y generación (PR #5)
+App: filtros por tipo y generación en la Pokédex (PR #6)
+Ocultar formas especiales del listado y la búsqueda (PR #7)
+Nick de la cuenta: registro, saludo y perfil (PR #8)
+Editar el nick desde el perfil (PR #9)
+SRS v1.2 y documentación de las nuevas funciones (PR #10)
 ```
 
 ### Lista "En curso"
 
 ```
-SRS v1.1 en formato IEEE 830
-Diseños en Figma
-Videos de demostración
+Diseños en Figma (agregar las pantallas 17 a 25)
+Videos de demostración de las nuevas funciones
 ```
 
 ### Lista "Por hacer"
@@ -92,11 +102,8 @@ Informar al docente sobre la situación de Gabriel
 ### Lista "Backlog" (mejoras futuras, tomadas del SRS sección 2.6)
 
 ```
-Recuperación de contraseña
 Notificaciones push con Firebase Cloud Messaging
-Filtro de Pokémon por tipo
 Nombres y habilidades en español
-Ocultar formas especiales (Mega, Gigamax) del listado
 Publicar el backend en la nube con HTTPS
 ```
 
@@ -152,6 +159,17 @@ Base de los enlaces: `https://github.com/TrxDP/pokedex-moviles/commit/<código>`
 | SRS v1.0 | `343e2e4` |
 | Capturas de pantalla y README | `67df9c0`, `2a99301` |
 | Almacenamiento local (4 tarjetas en revisión) | PR #1: <https://github.com/TrxDP/pokedex-moviles/pull/1> |
+| Documentación IEEE 830, Figma y Trello | PR #2 |
+| Integración continua | PR #3 |
+| Recuperación de contraseña | PR #4 |
+| Backend: filtros | PR #5 |
+| App: filtros | PR #6 |
+| Ocultar formas especiales | PR #7 |
+| Nick de la cuenta | PR #8 |
+| Editar el nick | PR #9 |
+| SRS v1.2 | PR #10 |
+
+Enlace de cada PR: `https://github.com/TrxDP/pokedex-moviles/pull/<número>`.
 
 ## 5. Mantenerlo vivo
 
